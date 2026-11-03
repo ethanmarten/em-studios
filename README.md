@@ -27,7 +27,7 @@ The workflow in `.github/workflows/pages.yml` validates pushes to `main`. Deploy
 
 - Electric blue and navy visual identity, using the original supplied EM monogram and artwork.
 - Responsive home, service bento grid, concept gallery, studio, process, and contact sections.
-- Reversible fade in and fade out on scroll, including when scrolling back up.
+- Reversible, staggered scroll entrances and exits with vertical movement, opacity, scale, and blur. Layout coordinates are independent of animation transforms to avoid feedback. Includes desktop pointer tilt, spotlight, magnetic buttons, and ambient service artwork animation.
 - Reduced-motion support and visible content without JavaScript.
 - Working project filters, accessible native dialogs, keyboard focus return, mobile navigation, and scroll progress.
 - Contact links retained from the original portfolio. The inquiry form opens a prefilled email draft; it does not send or store submissions.
@@ -36,7 +36,7 @@ The workflow in `.github/workflows/pages.yml` validates pushes to `main`. Deploy
 
 `assets/brand-board.png` and `assets/project-directions.png` are the supplied images. SVG viewports display specific regions without modifying the source artwork. The home and service reference images are also preserved in `assets/` for design handoff. Some references are low-resolution screenshots, so their artwork retains that source resolution.
 
-The four gallery entries are explicitly identified as reference concept studies, not EM Studios client commissions. The three live project links are carried over from the original repository. External project availability was not independently verified. Replace the concept studies with original project images when ready.
+The four gallery images were reconstructed at 1536 × 1024 from the supplied references and encoded as WebP (about 100–242 KB each). They are standalone artwork without embedded category badges. The four gallery entries are explicitly identified as reference concept studies, not EM Studios client commissions. The three live project links are carried over from the original repository. External project availability was not independently verified. Replace the concept studies with original project images when ready.
 
 Contact configuration is in `index.html` and `app.js`. Service dialog copy is in `app.js`. Layout, brand colors, and breakpoints are in `styles.css`. Google Fonts provides Inter and Orbitron with local system-font fallbacks.
 
