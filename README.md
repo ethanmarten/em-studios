@@ -14,11 +14,12 @@ The production build is the self-contained static directory dist/. Existing host
 
 ## Experience
 
-- The supplied blue EM identity in the navigation and footer, with an animated scalable monogram at the entrance. The full-width capsule contracts into a compact navigation bar after scrolling, including a responsive mobile version.
-- A sculptural hero, pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
+- The supplied blue EM identity in the navigation and footer, with its entrance animation preserved. The full-width capsule contracts into a compact navigation bar after scrolling, including a responsive mobile version.
+- The original brushed-titanium loop sculpture is restored in the hero, with pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
 - Three scroll-controlled project scenes on larger screens. Normal scrolling is preserved, and the numbered controls navigate through the same scenes.
 - Local six-second muted video previews follow the pointer. They load on demand, pause outside the visible scene, pause while a dialog is open, and do not autoplay for reduced-motion or data-saving preferences.
-- A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A scroll-responsive contact arc and small adaptive cursor are retained.
+- A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A small adaptive cursor is retained.
+- A continuous circular contact gallery with ten clickable previews, including three new original studies. It completes a gentle revolution in 160 seconds without pointer movement or scrolling. A pause/resume control and keyboard-focus pause support exploration; offscreen, hidden-tab, and reduced-motion states stop animation.
 - Clickable collaboration profiles with individual summaries. Mobile selection brings the summary into view.
 - Native project and inquiry dialogs, keyboard focus return, Escape/backdrop dismissal, labeled fields, and reduced-motion behavior.
 - Static content and images remain readable without JavaScript. Native service disclosures and direct contact links remain available.
@@ -27,7 +28,7 @@ The production build is the self-contained static directory dist/. Existing host
 
 The collaboration grid describes types of partners and target regions. It does not imply confirmed commercial relationships, registered offices, or endorsements from the reference agencies. Replace these profiles with verified partner information when available.
 
-Atlas, Forma, and the Planora mobile direction are original concept explorations, not claims of commissioned client work or shipped applications. The four retained gallery items are independent visual/reference studies and are identified as such in their details.
+Atlas, Forma, the Planora mobile direction, Meridian, Aurea, and Serein are original concept explorations, not claims of commissioned client work or shipped applications. The four retained gallery items are independent visual/reference studies and are identified as such in their details.
 
 The original contact address and WhatsApp, Telegram, and GitHub links are retained. The inquiry form only prepares a mailto draft; it does not send, store, or deliver an inquiry.
 
@@ -41,11 +42,14 @@ Project assets are local and have no third-party hotlinks:
 | assets/atlas-platform.webp | A restrained financial-platform design on a dark laptop with floating dashboard panels. |
 | assets/forma-commerce.webp | Editorial ivory-and-cobalt commerce on a silver monitor and tablet in a sandstone studio. |
 | assets/planora-mobile.webp | Three titanium phones with an ivory-and-blue productivity and calendar concept. |
+| assets/meridian-platform.webp | An international logistics platform on a silver laptop and tablet in a pale-blue architectural studio. |
+| assets/aurea-studio.webp | An ivory-and-sage architecture website with spacious editorial layouts and Mediterranean photography. |
+| assets/serein-hospitality.webp | A coastal hospitality and booking concept across a silver desktop display and phone. |
 
-The corresponding motion MP4 assets are six-second H.264 loops made from these original stills with continuous camera movement. They are animated artwork previews, not recordings of functioning applications. The new WebP artwork totals about 460 KB; each video is about 400–450 KB. Prior artwork remains in the repository for continuity.
+The corresponding motion MP4 assets are six-second H.264 loops made from these original stills with continuous camera movement. They are animated artwork previews, not recordings of functioning applications. The three new contact-gallery WebP images total about 533 KB; each video is about 400–450 KB. Prior artwork remains in the repository for continuity.
 
 ## Editing
 
 index.html contains the structure and main copy. styles.css contains layout, responsive rules, and motion styling. app.js contains project/profile data and interaction behavior. server.mjs is the local preview server, and build.mjs prepares the static deployment.
 
-The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg provides a scalable faceted hero version in the same geometry and palette. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
+The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg remains available as a scalable faceted version in the same geometry and palette; the hero uses assets/em-bridge.webp. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.

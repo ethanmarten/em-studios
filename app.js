@@ -20,6 +20,7 @@
   const moreSection = $('.more-work');
   const orbit = $('.contact-orbit');
   const orbitCards = $$('.orbit-card');
+  const orbitToggle = $('.orbit-toggle');
   const contact = $('#contact');
   const cursor = $('.cursor');
   const hero = $('.hero');
@@ -39,6 +40,12 @@
   let reelFocused = false;
   let reelPaused = false;
   let reelManualUntil = 0;
+  let orbitPhase = 0;
+  let orbitFrame = 0;
+  let orbitLastTime = 0;
+  let orbitVisible = false;
+  let orbitPaused = false;
+  let orbitFocused = false;
   let layout = {};
   let cursorFrame = 0;
   let pointer = { x: innerWidth / 2, y: innerHeight / 2, currentX: innerWidth / 2, currentY: innerHeight / 2 };
@@ -216,19 +223,7 @@
 
     paintReel();
 
-    const contactProgress = clamp((y + viewport - layout.contactTop) / (layout.contactHeight + viewport));
-    const orbitOffset = reducedMotion.matches ? 0 : (contactProgress - 0.5) * 0.58;
-    const radiusX = layout.orbitWidth * 0.43;
-    const radiusY = layout.orbitHeight * 0.62;
-    const centerX = layout.orbitWidth / 2;
-    const centerY = layout.orbitHeight * 0.82;
-    orbitCards.forEach((card, i) => {
-      const angle = Math.PI + i / (orbitCards.length - 1) * Math.PI + orbitOffset;
-      const x = centerX + Math.cos(angle) * radiusX;
-      const cardY = centerY + Math.sin(angle) * radiusY;
-      const rotation = angle * 180 / Math.PI - 270;
-      card.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + cardY.toFixed(2) + 'px,0) translate(-50%,-50%) rotate(' + rotation.toFixed(2) + 'deg)';
-    });
+    paintOrbit();
   }
 
   function schedule() {
@@ -247,6 +242,91 @@
   window.addEventListener('load', measure, { once: true });
   document.fonts?.ready.then(measure);
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+
+  function paintOrbit() {
+    if (!layout.orbitWidth || !layout.orbitHeight) return;
+    const radiusX = layout.orbitWidth * 0.43;
+    const radiusY = layout.orbitHeight * 0.44;
+    const centerX = layout.orbitWidth / 2;
+    const centerY = layout.orbitHeight * 0.51;
+    orbitCards.forEach((card, index) => {
+      const angle = Math.PI + index / orbitCards.length * Math.PI * 2 + orbitPhase;
+      const x = centerX + Math.cos(angle) * radiusX;
+      const y = centerY + Math.sin(angle) * radiusY;
+      const rotation = Math.cos(angle) * 56;
+      const scale = 0.94 + (Math.sin(angle) + 1) * 0.03;
+      card.style.transform = 'translate3d(' + x.toFixed(3) + 'px,' + y.toFixed(3) + 'px,0) translate(-50%,-50%) rotate(' + rotation.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
+    });
+  }
+
+  function startOrbit() {
+    if (!orbitFrame && orbitVisible && !document.hidden && !reducedMotion.matches) {
+      orbitLastTime = 0;
+      orbitFrame = requestAnimationFrame(animateOrbit);
+    }
+  }
+
+  function animateOrbit(time) {
+    orbitFrame = 0;
+    if (!orbitVisible || document.hidden || reducedMotion.matches) {
+      orbitLastTime = 0;
+      return;
+    }
+    const elapsed = orbitLastTime ? Math.min(0.05, (time - orbitLastTime) / 1000) : 0;
+    orbitLastTime = time;
+    if (!orbitPaused && !orbitFocused && !document.querySelector('dialog[open]')) {
+      orbitPhase = (orbitPhase + elapsed * Math.PI * 2 / 160) % (Math.PI * 2);
+      paintOrbit();
+    }
+    orbitFrame = requestAnimationFrame(animateOrbit);
+  }
+
+  function configureOrbit() {
+    cancelAnimationFrame(orbitFrame);
+    orbitFrame = 0;
+    orbitLastTime = 0;
+    paintOrbit();
+    startOrbit();
+  }
+
+  orbitToggle.addEventListener('click', () => {
+    orbitPaused = !orbitPaused;
+    orbitToggle.setAttribute('aria-pressed', String(orbitPaused));
+    orbitToggle.setAttribute('aria-label', orbitPaused ? 'Resume circular gallery' : 'Pause circular gallery');
+    $('.orbit-toggle-symbol', orbitToggle).textContent = orbitPaused ? '▶' : 'Ⅱ';
+    $('.orbit-toggle-label', orbitToggle).textContent = orbitPaused ? 'Resume gallery' : 'Pause gallery';
+    startOrbit();
+  });
+
+  orbit.addEventListener('focusin', event => {
+    const card = event.target instanceof Element ? event.target.closest('.orbit-card') : null;
+    if (!card || !card.matches(':focus-visible')) return;
+    orbitFocused = true;
+    const index = orbitCards.indexOf(card);
+    const target = -Math.PI / 2 - Math.PI - index / orbitCards.length * Math.PI * 2;
+    orbitPhase = (target % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    paintOrbit();
+  });
+  orbit.addEventListener('focusout', () => {
+    queueMicrotask(() => {
+      orbitFocused = !!orbit.querySelector(':focus-visible');
+      startOrbit();
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      orbitVisible = entries[0].isIntersecting;
+      if (orbitVisible) startOrbit();
+      else {
+        cancelAnimationFrame(orbitFrame);
+        orbitFrame = 0;
+        orbitLastTime = 0;
+      }
+    }, { threshold: 0.01 }).observe(contact);
+  } else {
+    orbitVisible = true;
+  }
 
   function paintReel() {
     if (!reelPitch || reducedMotion.matches) return;
@@ -426,6 +506,9 @@
   });
 
   const projects = {
+    meridian: { title: 'Meridian', image: 'meridian-platform.webp', type: 'ORIGINAL PLATFORM DESIGN EXPLORATION', description: 'A considered direction for an international logistics platform. Clear tracking, a structured interface, and a restrained route map explore how complex operations can feel straightforward.', disciplines: ['Product direction', 'Platform design', 'UI/UX'] },
+    aurea: { title: 'Aurea', image: 'aurea-studio.webp', type: 'ORIGINAL WEBSITE DESIGN EXPLORATION', description: 'An editorial architecture website study built around proportion, quiet typography, and generous photography. A digital home for work that deserves room to breathe.', disciplines: ['Art direction', 'Web design', 'Visual identity'] },
+    serein: { title: 'Serein', image: 'serein-hospitality.webp', type: 'ORIGINAL HOSPITALITY DESIGN EXPLORATION', description: 'A calm hospitality experience across desktop and mobile. Warm images, a simple booking direction, and a thoughtful visual rhythm explore a more personal way to discover a place.', disciplines: ['Hospitality', 'Responsive design', 'UI/UX'] },
     atlas: { title: 'Atlas', image: 'atlas-platform.webp', type: 'ORIGINAL PLATFORM EXPLORATION', description: 'A digital platform study that brings clarity to financial information. A measured visual system, structured dashboards, and a calm interface turn a complex brief into a coherent experience.', disciplines: ['Product direction', 'UI/UX', 'Digital platform'] },
     forma: { title: 'Forma', image: 'forma-commerce.webp', type: 'ORIGINAL COMMERCE EXPLORATION', description: 'An editorial commerce direction built around space, contrast, and a strong visual point of view. A responsive design study spanning desktop and tablet, with a clear path from discovery to product.', disciplines: ['Art direction', 'Brand experience', 'E-commerce'] },
     planora: { title: 'Planora', image: 'planora-mobile.webp', type: 'ORIGINAL MOBILE DESIGN EXPLORATION', description: 'A visual direction for a calmer planning experience. Considered hierarchy, flexible calendars, and focused moments explore how a productivity product can make a busy day feel more manageable.', disciplines: ['Product thinking', 'Mobile design', 'UI/UX'] },
@@ -479,6 +562,7 @@
       lastTrigger?.focus({ preventScroll: true });
       schedule();
       startReel();
+      startOrbit();
     });
   });
 
@@ -562,9 +646,13 @@
       cancelAnimationFrame(reelFrame);
       reelFrame = 0;
       reelLastTime = 0;
+      cancelAnimationFrame(orbitFrame);
+      orbitFrame = 0;
+      orbitLastTime = 0;
     } else {
       schedule();
       startReel();
+      startOrbit();
     }
   });
 
@@ -573,6 +661,7 @@
     configureDeck();
     configurePointer();
     configureReel();
+    configureOrbit();
   });
   finePointer.addEventListener('change', configurePointer);
   configureReveals();
@@ -580,4 +669,5 @@
   configurePointer();
   configureReel();
   measure();
+  configureOrbit();
 })();
