@@ -312,3 +312,9 @@ dialog[open]{animation:dialog-in .55s var(--ease)}
 @media(max-width:800px){.hero-visual.hero-bridge{width:100vw;top:40%;right:-13%}.contact-section{min-height:940px}.contact-orbit{width:155vw;height:840px;top:0}.contact-copy{padding-top:310px}}
 @media(max-width:480px){.hero-visual.hero-bridge{width:138vw;max-width:none;right:-23%;top:43%}.contact-section{min-height:850px}.contact-orbit{width:160vw;height:780px;top:0}.contact-copy{padding-top:275px}.orbit-toggle{font-size:8px;margin-top:16px}}
 @media(prefers-reduced-motion:reduce){.orbit-toggle{display:none}}
+
+.hero-inner.container{width:calc(100% - 48px);text-align:right}
+.hero-inner h1{margin-left:auto}
+.hero-description{margin-left:auto;justify-content:flex-end;text-align:right}
+.hero-description p{color:#d5dfef;text-shadow:0 2px 10px #030c1c,0 0 24px #030c1c}
+@media(max-width:800px){.hero-inner.container{width:calc(100% - 32px)}}
