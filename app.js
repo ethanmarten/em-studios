@@ -15,6 +15,8 @@
   const deckButtons = $$('[data-scene]');
   const reelViewport = $('.reel-viewport');
   const reelCards = $$('.reel-card');
+  const reelTrack = $('.work-reel');
+  const reelPause = $('.reel-pause');
   const moreSection = $('.more-work');
   const orbit = $('.contact-orbit');
   const orbitCards = $$('.orbit-card');
@@ -26,7 +28,17 @@
   let deckEnabled = false;
   let activeScene = -1;
   let framePending = false;
-  let manualReel = false;
+  let reelAllCards = [...reelCards];
+  let reelFrame = 0;
+  let reelLastTime = 0;
+  let reelSpan = 0;
+  let reelPitch = 0;
+  let reelSpeed = 0;
+  let reelVisible = false;
+  let reelHovered = false;
+  let reelFocused = false;
+  let reelPaused = false;
+  let reelManualUntil = 0;
   let layout = {};
   let cursorFrame = 0;
   let pointer = { x: innerWidth / 2, y: innerHeight / 2, currentX: innerWidth / 2, currentY: innerHeight / 2 };
@@ -176,7 +188,8 @@
     framePending = false;
     const y = scrollY;
     const viewport = innerHeight;
-    header.classList.toggle('scrolled', y > 40);
+    const compactHeader = header.classList.contains('scrolled') ? y > 32 : y > 110;
+    header.classList.toggle('scrolled', compactHeader);
     const onLight = layout.lightSections.some(section => y + 60 >= section.top && y + 60 < section.bottom);
     header.classList.toggle('on-light', onLight);
     const scrollRange = Math.max(1, document.documentElement.scrollHeight - viewport);
@@ -201,19 +214,7 @@
       });
     }
 
-    const moreProgress = clamp((y + viewport - layout.moreTop) / (layout.moreHeight + viewport));
-    if (!reducedMotion.matches) {
-      reelCards.forEach((card, i) => {
-        card.style.setProperty('--card-shift', ((0.5 - moreProgress) * (i % 2 ? -35 : 35)).toFixed(2) + 'px');
-        card.style.setProperty('--card-rotate', ((0.5 - moreProgress) * (i % 2 ? -2 : 2)).toFixed(2) + 'deg');
-      });
-      const inMore = y + viewport > layout.moreTop && y < layout.moreTop + layout.moreHeight;
-      if (inMore && !manualReel && finePointer.matches) {
-        const horizontalTravel = reelViewport.scrollWidth - reelViewport.clientWidth;
-        reelViewport.scrollLeft = horizontalTravel * clamp((moreProgress - 0.2) / 0.65);
-      }
-      if (!inMore) manualReel = false;
-    }
+    paintReel();
 
     const contactProgress = clamp((y + viewport - layout.contactTop) / (layout.contactHeight + viewport));
     const orbitOffset = reducedMotion.matches ? 0 : (contactProgress - 0.5) * 0.58;
@@ -241,22 +242,152 @@
   window.addEventListener('resize', () => {
     if (innerWidth > 800 && !mobileNav.hidden) closeMenu();
     configureDeck();
+    configureReel();
   }, { passive: true });
   window.addEventListener('load', measure, { once: true });
   document.fonts?.ready.then(measure);
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
 
-  function moveReel(direction) {
-    manualReel = true;
-    reelViewport.scrollBy({ left: direction * (reelCards[0].offsetWidth + 35), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  function paintReel() {
+    if (!reelPitch || reducedMotion.matches) return;
+    const width = reelViewport.clientWidth;
+    const position = reelViewport.scrollLeft;
+    reelAllCards.forEach((card, index) => {
+      const center = index * reelPitch + reelCards[0].offsetWidth / 2 - position;
+      const distance = clamp((center - width / 2) / (width / 2 + reelPitch), -1.3, 1.3);
+      const edge = Math.min(1, Math.abs(distance));
+      card.style.setProperty('--card-shift', (edge * edge * 18).toFixed(2) + 'px');
+      card.style.setProperty('--card-rotate', (distance * 2.2).toFixed(2) + 'deg');
+      card.style.setProperty('--card-scale', (1 - edge * 0.035).toFixed(4));
+      card.style.setProperty('--card-opacity', (1 - edge * edge * 0.26).toFixed(3));
+    });
   }
+
+  function startReel() {
+    if (!reelFrame && reelVisible && !document.hidden && !reducedMotion.matches && reelSpan) {
+      reelLastTime = 0;
+      reelFrame = requestAnimationFrame(animateReel);
+    }
+  }
+
+  function animateReel(time) {
+    reelFrame = 0;
+    if (!reelVisible || document.hidden || reducedMotion.matches || !reelSpan) {
+      reelLastTime = 0;
+      return;
+    }
+    const elapsed = reelLastTime ? Math.min(0.05, (time - reelLastTime) / 1000) : 0;
+    reelLastTime = time;
+    const paused = reelPaused || reelHovered || reelFocused || time < reelManualUntil || !!document.querySelector('dialog[open]');
+    const targetSpeed = paused ? 0 : (finePointer.matches ? 46 : 32);
+    reelSpeed += (targetSpeed - reelSpeed) * (1 - Math.exp(-elapsed * 7));
+    if (reelSpeed > 0.03 && elapsed) {
+      let next = reelViewport.scrollLeft + reelSpeed * elapsed;
+      if (!paused && next >= reelSpan) next %= reelSpan;
+      reelViewport.scrollLeft = next;
+      paintReel();
+    }
+    reelFrame = requestAnimationFrame(animateReel);
+  }
+
+  function configureReel() {
+    const gap = parseFloat(getComputedStyle(reelTrack).columnGap) || 35;
+    const oldSpan = reelSpan;
+    const oldPosition = reelViewport.scrollLeft;
+    reelPitch = reelCards[0].offsetWidth + gap;
+    reelSpan = reelPitch * reelCards.length;
+    const copies = reducedMotion.matches ? 0 : Math.ceil(reelViewport.clientWidth / reelSpan) + 1;
+    const needed = copies * reelCards.length;
+    const existing = $$('.reel-copy', reelTrack);
+    if (existing.length !== needed) {
+      existing.forEach(card => card.remove());
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < copies; i += 1) {
+        reelCards.forEach(card => {
+          const copy = card.cloneNode(true);
+          copy.classList.add('reel-copy');
+          copy.setAttribute('aria-hidden', 'true');
+          copy.tabIndex = -1;
+          fragment.append(copy);
+        });
+      }
+      reelTrack.append(fragment);
+    }
+    reelAllCards = $$('.reel-card', reelTrack);
+    moreSection.classList.toggle('is-looping', !reducedMotion.matches);
+    reelViewport.classList.toggle('reel-animated', !reducedMotion.matches);
+    if (oldSpan && !reducedMotion.matches) reelViewport.scrollLeft = (oldPosition % oldSpan) / oldSpan * reelSpan;
+    if (reducedMotion.matches) {
+      cancelAnimationFrame(reelFrame);
+      reelFrame = 0;
+      reelLastTime = 0;
+      reelSpeed = 0;
+      reelCards.forEach(card => {
+        ['--card-shift', '--card-rotate', '--card-scale', '--card-opacity'].forEach(key => card.style.removeProperty(key));
+      });
+    }
+    paintReel();
+    startReel();
+  }
+
+  function moveReel(direction) {
+    reelManualUntil = performance.now() + 6500;
+    reelSpeed = 0;
+    if (reelSpan && !reducedMotion.matches) {
+      let position = reelViewport.scrollLeft % reelSpan;
+      if (direction < 0 && position < reelPitch) position += reelSpan;
+      reelViewport.scrollLeft = position;
+    }
+    reelViewport.scrollBy({ left: direction * reelPitch, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    startReel();
+  }
+
   $('.reel-next').addEventListener('click', () => moveReel(1));
   $('.reel-prev').addEventListener('click', () => moveReel(-1));
-  ['pointerdown', 'keydown'].forEach(type => reelViewport.addEventListener(type, () => { manualReel = true; }, { passive: true }));
-  reelViewport.addEventListener('wheel', event => {
-    if (Math.abs(event.deltaX) > 1 || event.shiftKey) manualReel = true;
+  reelPause.addEventListener('click', () => {
+    reelPaused = !reelPaused;
+    reelPause.setAttribute('aria-pressed', String(reelPaused));
+    reelPause.setAttribute('aria-label', reelPaused ? 'Resume project motion' : 'Pause project motion');
+    $('span', reelPause).textContent = reelPaused ? '▶' : 'Ⅱ';
+    startReel();
+  });
+  reelViewport.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') reelHovered = true;
+  });
+  reelViewport.addEventListener('pointerleave', () => {
+    reelHovered = false;
+    startReel();
+  });
+  reelViewport.addEventListener('pointerdown', () => {
+    reelManualUntil = performance.now() + 6500;
   }, { passive: true });
-  reelViewport.addEventListener('focusin', () => { manualReel = true; });
+  reelViewport.addEventListener('wheel', event => {
+    if (Math.abs(event.deltaX) > 1 || event.shiftKey) reelManualUntil = performance.now() + 6500;
+  }, { passive: true });
+  reelViewport.addEventListener('keydown', () => { reelFocused = true; });
+  reelViewport.addEventListener('focusin', () => {
+    reelFocused = !!reelViewport.querySelector(':focus-visible');
+  });
+  reelViewport.addEventListener('focusout', () => {
+    queueMicrotask(() => {
+      reelFocused = !!reelViewport.querySelector(':focus-visible');
+      startReel();
+    });
+  });
+  reelViewport.addEventListener('scroll', paintReel, { passive: true });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      reelVisible = entries[0].isIntersecting;
+      if (reelVisible) startReel();
+      else {
+        cancelAnimationFrame(reelFrame);
+        reelFrame = 0;
+        reelLastTime = 0;
+      }
+    }, { threshold: 0.04 }).observe(moreSection);
+  } else {
+    reelVisible = true;
+  }
 
   const partnerships = {
     studios: { number: '01 / TECHNOLOGY STUDIOS', title: 'Your expertise. A wider horizon.', text: 'Bring your engineering strengths to projects beyond your usual market. We help align the brief, the right opportunity, and a practical way of working together.', cta: 'Become a studio partner' },
@@ -314,24 +445,24 @@
     cursor.classList.remove('is-visible');
   }
 
-  $$('[data-project]').forEach(button => {
-    button.addEventListener('click', () => {
-      const project = projects[button.dataset.project];
-      if (!project) return;
-      $('#project-title').textContent = project.title;
-      $('#project-type').textContent = project.type;
-      $('#project-description').textContent = project.description;
-      $('#project-image').src = './assets/' + project.image;
-      $('#project-image').alt = project.title + ' design exploration';
-      const disciplines = $('#project-disciplines');
-      disciplines.replaceChildren(...project.disciplines.map(label => {
-        const span = document.createElement('span');
-        span.textContent = label;
-        return span;
-      }));
-      pauseAllVideos();
-      openDialog(projectDialog, button);
-    });
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('[data-project]') : null;
+    if (!button) return;
+    const project = projects[button.dataset.project];
+    if (!project) return;
+    $('#project-title').textContent = project.title;
+    $('#project-type').textContent = project.type;
+    $('#project-description').textContent = project.description;
+    $('#project-image').src = './assets/' + project.image;
+    $('#project-image').alt = project.title + ' design exploration';
+    const disciplines = $('#project-disciplines');
+    disciplines.replaceChildren(...project.disciplines.map(label => {
+      const span = document.createElement('span');
+      span.textContent = label;
+      return span;
+    }));
+    pauseAllVideos();
+    openDialog(projectDialog, button.classList.contains('reel-copy') ? reelPause : button);
   });
 
   $('.contact-trigger').addEventListener('click', event => openDialog(inquiryDialog, event.currentTarget));
@@ -347,6 +478,7 @@
       document.body.style.overflow = '';
       lastTrigger?.focus({ preventScroll: true });
       schedule();
+      startReel();
     });
   });
 
@@ -427,17 +559,25 @@
       pauseAllVideos();
       cancelAnimationFrame(cursorFrame);
       cursorFrame = 0;
-    } else schedule();
+      cancelAnimationFrame(reelFrame);
+      reelFrame = 0;
+      reelLastTime = 0;
+    } else {
+      schedule();
+      startReel();
+    }
   });
 
   reducedMotion.addEventListener('change', () => {
     configureReveals();
     configureDeck();
     configurePointer();
+    configureReel();
   });
   finePointer.addEventListener('change', configurePointer);
   configureReveals();
   configureDeck();
   configurePointer();
+  configureReel();
   measure();
 })();

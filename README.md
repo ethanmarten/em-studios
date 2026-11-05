@@ -14,11 +14,11 @@ The production build is the self-contained static directory dist/. Existing host
 
 ## Experience
 
-- A capsule navigation bar in the original blue/navy identity, with a responsive mobile menu.
+- The supplied blue EM identity in the navigation and footer, with an animated scalable monogram at the entrance. The full-width capsule contracts into a compact navigation bar after scrolling, including a responsive mobile version.
 - A sculptural hero, pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
 - Three scroll-controlled project scenes on larger screens. Normal scrolling is preserved, and the numbered controls navigate through the same scenes.
 - Local six-second muted video previews follow the pointer. They load on demand, pause outside the visible scene, pause while a dialog is open, and do not autoplay for reduced-motion or data-saving preferences.
-- A horizontally browsable project gallery, a scroll-responsive contact arc, and a small adaptive cursor for fine pointers.
+- A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A scroll-responsive contact arc and small adaptive cursor are retained.
 - Clickable collaboration profiles with individual summaries. Mobile selection brings the summary into view.
 - Native project and inquiry dialogs, keyboard focus return, Escape/backdrop dismissal, labeled fields, and reduced-motion behavior.
 - Static content and images remain readable without JavaScript. Native service disclosures and direct contact links remain available.
@@ -48,4 +48,4 @@ The corresponding motion MP4 assets are six-second H.264 loops made from these o
 
 index.html contains the structure and main copy. styles.css contains layout, responsive rules, and motion styling. app.js contains project/profile data and interaction behavior. server.mjs is the local preview server, and build.mjs prepares the static deployment.
 
-There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
+The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg provides a scalable faceted hero version in the same geometry and palette. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
