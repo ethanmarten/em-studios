@@ -20,6 +20,7 @@ The production build is the self-contained static directory dist/. Existing host
 - Local six-second muted video previews follow the pointer. They load on demand, pause outside the visible scene, pause while a dialog is open, and do not autoplay for reduced-motion or data-saving preferences.
 - A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A small adaptive cursor is retained.
 - A continuous circular contact gallery with ten clickable previews, including three new original studies. It completes a gentle revolution in 160 seconds without pointer movement or scrolling. A pause/resume control and keyboard-focus pause support exploration; offscreen, hidden-tab, and reduced-motion states stop animation.
+- A founder card in Studio uses Ehab M. Alhayek’s supplied portrait and links to the personal profile at `/ehabalhayek/`.
 - Clickable collaboration profiles with individual summaries. Mobile selection brings the summary into view.
 - Native project and inquiry dialogs, keyboard focus return, Escape/backdrop dismissal, labeled fields, and reduced-motion behavior.
 - Static content and images remain readable without JavaScript. Native service disclosures and direct contact links remain available.
@@ -38,6 +39,7 @@ Project assets are local and have no third-party hotlinks:
 
 | Asset | Art direction |
 | --- | --- |
+| assets/ehab-alhayek-founder.webp | The founder’s supplied portrait, optimized as a local WebP without retouching. |
 | assets/em-bridge.webp | A continuous brushed-titanium bridge sculpture with cobalt and cyan rim light in a midnight studio. |
 | assets/atlas-platform.webp | A restrained financial-platform design on a dark laptop with floating dashboard panels. |
 | assets/forma-commerce.webp | Editorial ivory-and-cobalt commerce on a silver monitor and tablet in a sandstone studio. |
