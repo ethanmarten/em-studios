@@ -1,42 +1,443 @@
-const $=(s,root=document)=>root.querySelector(s);
-const $$=(s,root=document)=>[...root.querySelectorAll(s)];
-const menu=$('.menu'),nav=$('#navigation');
-function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');}
-menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');nav.classList.toggle('open',open);});
-$$('a',nav).forEach(a=>a.addEventListener('click',closeMenu));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-document.addEventListener('click',e=>{if(!e.target.closest('.header'))closeMenu();});
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const fades=$$('[data-fade]');
-const tracked=new Set(fades);
-const sections=$$('main section[id]');
-let scheduled=false;
-let positions=new Map();
-function layoutTop(el){let y=0;for(let node=el;node;node=node.offsetParent)y+=node.offsetTop;return y;}
-function measure(){positions=new Map(fades.map(el=>[el,{top:layoutTop(el),height:el.offsetHeight}]));queue();}
-fades.forEach(el=>{const siblings=[...el.parentElement.children];el.style.setProperty('--reveal-delay',`${Math.min(siblings.indexOf(el)%3,2)*85}ms`);});
-function draw(){scheduled=false;const height=innerHeight;$('.header').classList.toggle('pinned',scrollY>90);const length=document.documentElement.scrollHeight-height;$('.scroll-progress').style.transform=`scaleX(${length>0?Math.min(1,scrollY/length):0})`;
- fades.forEach(el=>{if(el.hidden)return;const box=positions.get(el);if(!box)return;const top=box.top-scrollY,bottom=top+box.height;const visible=top<height*.88&&bottom>Math.min(130,height*.16);el.classList.toggle('is-visible',visible||reduced.matches);el.classList.toggle('is-past',bottom<=Math.min(130,height*.16));});
- let current='home';sections.forEach(el=>{if(layoutTop(el)-scrollY<height*.45)current=el.id;});$$('a',nav).forEach(a=>{const active=a.hash===`#${current}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
-function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(draw);}}
-window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure);window.addEventListener('load',measure);reduced.addEventListener('change',measure);
-measure();draw();requestAnimationFrame(()=>{document.body.classList.add('motion-ready');queue();});
-if(document.fonts)document.fonts.ready.then(measure);
-if('ResizeObserver' in window)new ResizeObserver(measure).observe(document.body);
-$$('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.filter;$$('[data-filter]').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button));});let count=0;$$('.project').forEach(card=>{card.hidden=category!=='all'&&!card.dataset.category.split(' ').includes(category);if(!card.hidden){count++;tracked.add(card);}});$('#filter-status').textContent=`Showing ${count} concept ${count===1?'study':'studies'}`;measure();}));
-const services={development:{title:'Web & App Development',body:'A considered digital product, from the structure of the first screen to the details of the final interaction.',items:['Responsive websites and web applications','React, JavaScript, and accessible interfaces','Mobile-first layouts and performance-minded delivery','Clear handover and deployment preparation']},seo:{title:'SEO & Performance',body:'Give your content a clear structure and your visitors a faster, more usable experience.',items:['Semantic page structure and metadata','Responsive image and asset delivery','Accessibility and performance review','Search-friendly content organization']},ai:{title:'AI & Integrations',body:'Make your existing tools more useful with focused integrations and workflows designed around the task.',items:['AI assistant and LLM integration','API connections between your services','Repetitive workflow automation','Practical scoping, testing, and documentation']},redesign:{title:'Website Redesign',body:'Keep what matters. Rethink the experience around where your business is going next.',items:['Review of the existing site and content','New visual direction and responsive layouts','Content migration planning','Launch preparation and navigation checks']},design:{title:'UI/UX & Web Design',body:'Thoughtful interfaces that balance a distinctive visual identity with an experience people can understand.',items:['User journeys and page structure','Interface concepts and responsive design','Reusable components and design systems','Interaction and motion direction']},branding:{title:'Branding & Identity',body:'A consistent visual language that gives your business a recognizable presence across digital touchpoints.',items:['Logo direction and identity exploration','Color and typography systems','Digital brand assets','Practical brand usage guidance']}};
-const dialog=$('#detail-dialog');dialog.setAttribute('aria-labelledby','dialog-title');let previousFocus;
-function showDetail(label,title,body,items=[]){previousFocus=document.activeElement;$('#dialog-label').textContent=label;$('#dialog-title').textContent=title;const content=$('#dialog-content');content.replaceChildren();const p=document.createElement('p');p.textContent=body;content.append(p);if(items.length){const ul=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;ul.append(li);});content.append(ul);}dialog.showModal();document.body.style.overflow='hidden';}
-$$('[data-service]').forEach(b=>b.addEventListener('click',()=>{const s=services[b.dataset.service];showDetail('EM STUDIOS / CAPABILITIES',s.title,s.body,s.items);}));
-$$('[data-project]').forEach(b=>b.addEventListener('click',()=>showDetail('VISUAL DIRECTION / CONCEPT STUDY',b.dataset.project,'This high-resolution artwork was recreated from the supplied design reference as an independent visual concept study. It is not presented as a commissioned EM Studios project. Explore the live builds below the gallery to see the projects carried over from the original portfolio.')));
-$('.dialog-close').addEventListener('click',()=>dialog.close());$('.dialog-contact').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});dialog.addEventListener('close',()=>{document.body.style.overflow='';previousFocus?.focus({preventScroll:true});});
-$('#inquiry').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.target);const subject=`EM Studios inquiry: ${data.get('service')}`;const body=`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nService: ${data.get('service')}\n\n${data.get('message')}`;location.href=`mailto:ehabalhayekm@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;$('#form-status').textContent='Your brief is ready in your email app. If it did not open, use the email link to contact us directly.';});
-$('#year').textContent=new Date().getFullYear();
+(() => {
+  'use strict';
 
-// Pointer response is isolated from scroll animation and is disabled for touch and reduced motion.
-const precisePointer=matchMedia('(hover: hover) and (pointer: fine)');
-$$('.service,.project-image,.process-grid article').forEach(card=>{
- card.addEventListener('pointermove',e=>{if(!precisePointer.matches||reduced.matches)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.setProperty('--pointer-x',`${x*100}%`);card.style.setProperty('--pointer-y',`${y*100}%`);card.style.setProperty('--tilt-x',`${(0.5-y)*5}deg`);card.style.setProperty('--tilt-y',`${(x-0.5)*5}deg`);});
- card.addEventListener('pointerleave',()=>{card.style.setProperty('--tilt-x','0deg');card.style.setProperty('--tilt-y','0deg');});
-});
-const magnet=$$('.button.primary');magnet.forEach(button=>{button.addEventListener('pointermove',e=>{if(!precisePointer.matches||reduced.matches)return;const r=button.getBoundingClientRect();button.style.translate=`${(e.clientX-r.left-r.width/2)*.09}px ${(e.clientY-r.top-r.height/2)*.15}px`;});button.addEventListener('pointerleave',()=>button.style.translate='0 0');});
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const wideScreen = matchMedia('(min-width: 900px)');
+  const header = $('.site-header');
+  const menu = $('.menu-toggle');
+  const mobileNav = $('.mobile-navigation');
+  const deck = $('.work-scroller');
+  const scenes = $$('.case-scene');
+  const deckButtons = $$('[data-scene]');
+  const reelViewport = $('.reel-viewport');
+  const reelCards = $$('.reel-card');
+  const moreSection = $('.more-work');
+  const orbit = $('.contact-orbit');
+  const orbitCards = $$('.orbit-card');
+  const contact = $('#contact');
+  const cursor = $('.cursor');
+  const hero = $('.hero');
+  const heroVisual = $('.hero-sculpture');
+  const progressBar = $('.reading-progress');
+  let deckEnabled = false;
+  let activeScene = -1;
+  let framePending = false;
+  let manualReel = false;
+  let layout = {};
+  let cursorFrame = 0;
+  let pointer = { x: innerWidth / 2, y: innerHeight / 2, currentX: innerWidth / 2, currentY: innerHeight / 2 };
+  let lastTrigger = null;
+
+  orbit.classList.add('orbit-ready');
+  $('#year').textContent = String(new Date().getFullYear());
+
+  function closeMenu(returnFocus = false) {
+    mobileNav.hidden = true;
+    menu.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-label', 'Open navigation');
+    document.body.classList.remove('menu-is-open');
+    if (returnFocus) menu.focus();
+    schedule();
+  }
+
+  menu.addEventListener('click', () => {
+    const opening = menu.getAttribute('aria-expanded') !== 'true';
+    if (!opening) return closeMenu();
+    mobileNav.hidden = false;
+    menu.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-label', 'Close navigation');
+    document.body.classList.add('menu-is-open');
+    $('a', mobileNav).focus();
+  });
+
+  $$('a', mobileNav).forEach(link => link.addEventListener('click', () => closeMenu()));
+  mobileNav.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const links = $$('a', mobileNav);
+    if (event.shiftKey && document.activeElement === links[0]) {
+      event.preventDefault();
+      menu.focus();
+    } else if (!event.shiftKey && document.activeElement === links.at(-1)) {
+      event.preventDefault();
+      menu.focus();
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && !mobileNav.hidden) {
+      event.preventDefault();
+      (event.shiftKey ? $$('a', mobileNav).at(-1) : $('a', mobileNav)).focus();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !mobileNav.hidden) closeMenu(true);
+  });
+
+  const originalReveals = $$('.reveal');
+  let revealObserver;
+  function configureReveals() {
+    revealObserver?.disconnect();
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      document.body.classList.remove('motion-enabled');
+      originalReveals.forEach(item => item.classList.add('is-visible'));
+      return;
+    }
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -25px 0px' });
+    originalReveals.forEach(item => revealObserver.observe(item));
+    document.body.classList.add('motion-enabled');
+  }
+
+  function measure() {
+    const top = element => element.getBoundingClientRect().top + scrollY;
+    layout = {
+      viewport: innerHeight,
+      heroHeight: hero.offsetHeight,
+      deckTop: top(deck),
+      deckHeight: deck.offsetHeight,
+      deckTravel: Math.max(1, deck.offsetHeight - innerHeight),
+      moreTop: top(moreSection),
+      moreHeight: moreSection.offsetHeight,
+      contactTop: top(contact),
+      contactHeight: contact.offsetHeight,
+      orbitWidth: orbit.offsetWidth,
+      orbitHeight: orbit.offsetHeight,
+      lightSections: $$('.light-section').map(section => ({ top: top(section), bottom: top(section) + section.offsetHeight })),
+      navSections: $$('[data-nav]').map(link => {
+        const section = document.getElementById(link.dataset.nav);
+        return { link, top: top(section), height: section.offsetHeight };
+      })
+    };
+    schedule();
+  }
+
+  function pauseAllVideos() {
+    scenes.forEach(scene => $('video', scene).pause());
+  }
+
+  function playSceneVideo(scene) {
+    if (reducedMotion.matches || navigator.connection?.saveData || document.hidden || document.querySelector('dialog[open]')) return;
+    const video = $('video', scene);
+    if (!video.getAttribute('src')) {
+      video.src = video.dataset.src;
+      video.load();
+    }
+    if (video.paused) video.play().catch(() => {});
+  }
+
+  function activateScene(index) {
+    if (!deckEnabled || index === activeScene) return;
+    activeScene = index;
+    scenes.forEach((scene, i) => {
+      const active = i === index;
+      scene.classList.toggle('is-active', active);
+      scene.setAttribute('aria-hidden', String(!active));
+      scene.inert = !active;
+      if (!active) $('video', scene).pause();
+    });
+    deckButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+
+  function configureDeck() {
+    const next = wideScreen.matches && !reducedMotion.matches;
+    if (next !== deckEnabled) {
+      deckEnabled = next;
+      deck.classList.toggle('animated-deck', next);
+      activeScene = -1;
+      scenes.forEach(scene => {
+        scene.inert = false;
+        scene.removeAttribute('aria-hidden');
+        scene.classList.add('is-active');
+      });
+      pauseAllVideos();
+    }
+    if (deckEnabled) activateScene(0);
+    measure();
+  }
+
+  deckButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.scene);
+      if (!deckEnabled) return;
+      window.scrollTo({
+        top: layout.deckTop + layout.deckTravel * ((index + 0.25) / scenes.length),
+        behavior: reducedMotion.matches ? 'instant' : 'smooth'
+      });
+    });
+  });
+
+  function updateScroll() {
+    framePending = false;
+    const y = scrollY;
+    const viewport = innerHeight;
+    header.classList.toggle('scrolled', y > 40);
+    const onLight = layout.lightSections.some(section => y + 60 >= section.top && y + 60 < section.bottom);
+    header.classList.toggle('on-light', onLight);
+    const scrollRange = Math.max(1, document.documentElement.scrollHeight - viewport);
+    progressBar.style.transform = 'scaleX(' + clamp(y / scrollRange) + ')';
+
+    layout.navSections.forEach(section => {
+      const range = section.link.dataset.nav === 'work' ? layout.deckHeight + section.height + moreSection.offsetHeight : section.height;
+      section.link.classList.toggle('active', y + viewport * 0.35 >= section.top && y + viewport * 0.35 < section.top + range);
+    });
+
+    if (deckEnabled) {
+      const p = clamp((y - layout.deckTop) / layout.deckTravel);
+      activateScene(Math.min(scenes.length - 1, Math.floor(p * scenes.length)));
+      const inDeck = y + viewport > layout.deckTop + 100 && y < layout.deckTop + layout.deckHeight;
+      if (inDeck) playSceneVideo(scenes[activeScene]);
+      else pauseAllVideos();
+    } else {
+      scenes.forEach(scene => {
+        const rect = scene.getBoundingClientRect();
+        if (rect.top < viewport * 0.7 && rect.bottom > viewport * 0.3) playSceneVideo(scene);
+        else $('video', scene).pause();
+      });
+    }
+
+    const moreProgress = clamp((y + viewport - layout.moreTop) / (layout.moreHeight + viewport));
+    if (!reducedMotion.matches) {
+      reelCards.forEach((card, i) => {
+        card.style.setProperty('--card-shift', ((0.5 - moreProgress) * (i % 2 ? -35 : 35)).toFixed(2) + 'px');
+        card.style.setProperty('--card-rotate', ((0.5 - moreProgress) * (i % 2 ? -2 : 2)).toFixed(2) + 'deg');
+      });
+      const inMore = y + viewport > layout.moreTop && y < layout.moreTop + layout.moreHeight;
+      if (inMore && !manualReel && finePointer.matches) {
+        const horizontalTravel = reelViewport.scrollWidth - reelViewport.clientWidth;
+        reelViewport.scrollLeft = horizontalTravel * clamp((moreProgress - 0.2) / 0.65);
+      }
+      if (!inMore) manualReel = false;
+    }
+
+    const contactProgress = clamp((y + viewport - layout.contactTop) / (layout.contactHeight + viewport));
+    const orbitOffset = reducedMotion.matches ? 0 : (contactProgress - 0.5) * 0.58;
+    const radiusX = layout.orbitWidth * 0.43;
+    const radiusY = layout.orbitHeight * 0.62;
+    const centerX = layout.orbitWidth / 2;
+    const centerY = layout.orbitHeight * 0.82;
+    orbitCards.forEach((card, i) => {
+      const angle = Math.PI + i / (orbitCards.length - 1) * Math.PI + orbitOffset;
+      const x = centerX + Math.cos(angle) * radiusX;
+      const cardY = centerY + Math.sin(angle) * radiusY;
+      const rotation = angle * 180 / Math.PI - 270;
+      card.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + cardY.toFixed(2) + 'px,0) translate(-50%,-50%) rotate(' + rotation.toFixed(2) + 'deg)';
+    });
+  }
+
+  function schedule() {
+    if (!framePending) {
+      framePending = true;
+      requestAnimationFrame(updateScroll);
+    }
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', () => {
+    if (innerWidth > 800 && !mobileNav.hidden) closeMenu();
+    configureDeck();
+  }, { passive: true });
+  window.addEventListener('load', measure, { once: true });
+  document.fonts?.ready.then(measure);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+
+  function moveReel(direction) {
+    manualReel = true;
+    reelViewport.scrollBy({ left: direction * (reelCards[0].offsetWidth + 35), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  }
+  $('.reel-next').addEventListener('click', () => moveReel(1));
+  $('.reel-prev').addEventListener('click', () => moveReel(-1));
+  ['pointerdown', 'keydown'].forEach(type => reelViewport.addEventListener(type, () => { manualReel = true; }, { passive: true }));
+  reelViewport.addEventListener('wheel', event => {
+    if (Math.abs(event.deltaX) > 1 || event.shiftKey) manualReel = true;
+  }, { passive: true });
+  reelViewport.addEventListener('focusin', () => { manualReel = true; });
+
+  const partnerships = {
+    studios: { number: '01 / TECHNOLOGY STUDIOS', title: 'Your expertise. A wider horizon.', text: 'Bring your engineering strengths to projects beyond your usual market. We help align the brief, the right opportunity, and a practical way of working together.', cta: 'Become a studio partner' },
+    products: { number: '02 / PRODUCT TEAMS', title: 'A fresh perspective. The right support.', text: 'Connect with complementary design and development expertise for your next launch, redesign, or product chapter. We coordinate the scope and the conversation.', cta: 'Talk about your product' },
+    founders: { number: '03 / AMBITIOUS FOUNDERS', title: 'From a first idea to the right team.', text: 'Turn an ambition into a clear brief. We help you understand what needs building, connect the relevant specialists, and organise a realistic path forward.', cta: 'Share your ambition' },
+    design: { number: '04 / CREATIVE PARTNERS', title: 'Good design meets thoughtful engineering.', text: 'Partner on identity, product design, and digital experiences. We connect creative direction with the technical people who can bring it to life.', cta: 'Explore a collaboration' },
+    asia: { number: '05 / ACROSS ASIA', title: 'Local expertise. Broader possibilities.', text: 'For businesses and technology studios in Asia looking toward Europe and North America. A shared point of contact helps bridge the brief, the communication, and the work.', cta: 'Start a cross-border conversation' },
+    west: { number: '06 / EUROPE & THE AMERICAS', title: 'New connections. A shared direction.', text: 'For businesses exploring technology and creative collaborations across Asia. We help define what you need, connect complementary expertise, and keep communication clear.', cta: 'Find your connection' }
+  };
+  const partnerGrid = $('.partner-grid');
+  const partnerDetail = $('.partner-detail');
+  const partnerButtons = $$('[data-partner]');
+  const defaultPartner = { number: 'YOUR NEXT CONNECTION', title: 'It starts with a conversation.', text: 'A shared ambition. Complementary expertise. One clear way forward.', cta: 'Meet your next possibility' };
+  let selectedPartner = '';
+  partnerButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.partner;
+      selectedPartner = selectedPartner === key ? '' : key;
+      const detail = partnerships[selectedPartner] || defaultPartner;
+      partnerButtons.forEach(tile => tile.setAttribute('aria-pressed', String(tile.dataset.partner === selectedPartner)));
+      partnerGrid.classList.toggle('has-selection', !!selectedPartner);
+      $('.detail-number', partnerDetail).textContent = detail.number;
+      $('h3', partnerDetail).textContent = detail.title;
+      $('p', partnerDetail).textContent = detail.text;
+      const detailLink = $('.underlined-link', partnerDetail);
+      detailLink.replaceChildren(document.createTextNode(detail.cta + ' '));
+      const arrow = document.createElement('span');
+      arrow.textContent = '↗';
+      detailLink.append(arrow);
+      partnerDetail.classList.remove('is-changing');
+      requestAnimationFrame(() => partnerDetail.classList.add('is-changing'));
+      if (selectedPartner && innerWidth <= 800) {
+        partnerDetail.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      }
+    });
+  });
+
+  const projects = {
+    atlas: { title: 'Atlas', image: 'atlas-platform.webp', type: 'ORIGINAL PLATFORM EXPLORATION', description: 'A digital platform study that brings clarity to financial information. A measured visual system, structured dashboards, and a calm interface turn a complex brief into a coherent experience.', disciplines: ['Product direction', 'UI/UX', 'Digital platform'] },
+    forma: { title: 'Forma', image: 'forma-commerce.webp', type: 'ORIGINAL COMMERCE EXPLORATION', description: 'An editorial commerce direction built around space, contrast, and a strong visual point of view. A responsive design study spanning desktop and tablet, with a clear path from discovery to product.', disciplines: ['Art direction', 'Brand experience', 'E-commerce'] },
+    planora: { title: 'Planora', image: 'planora-mobile.webp', type: 'ORIGINAL MOBILE DESIGN EXPLORATION', description: 'A visual direction for a calmer planning experience. Considered hierarchy, flexible calendars, and focused moments explore how a productivity product can make a busy day feel more manageable.', disciplines: ['Product thinking', 'Mobile design', 'UI/UX'] },
+    quantum: { title: 'QuantumYield', image: 'quantum-hd.webp', type: 'VISUAL EXPLORATION / REFERENCE STUDY', description: 'An independent visual study of a finance interface and its presentation. A cinematic palette and a focused composition explore the relationship between a digital product and its brand.', disciplines: ['Web direction', 'Visual design'] },
+    solana: { title: 'SolanaTap', image: 'solana-hd.webp', type: 'VISUAL EXPLORATION / REFERENCE STUDY', description: 'A mobile payment interface study focused on legibility, restraint, and a consistent visual language across a compact screen. Presented as a concept, rather than a commissioned client project.', disciplines: ['Mobile direction', 'Interface design'] },
+    cryptomus: { title: 'Cryptomus', image: 'cryptomus-hd.webp', type: 'VISUAL EXPLORATION / REFERENCE STUDY', description: 'An independent art-direction study combining sculptural metallic forms with a deep blue digital environment. An exploration of composition, material, and digital storytelling.', disciplines: ['Art direction', '3D visual study'] },
+    x2664: { title: 'x2664', image: 'x2664-hd.webp', type: 'VISUAL EXPLORATION / REFERENCE STUDY', description: 'A visual identity exploration built around teal light, translucent surfaces, and an immersive screen composition. An independent study of how a brand can inhabit a digital space.', disciplines: ['Brand direction', 'Visual identity'] }
+  };
+  const projectDialog = $('#project-dialog');
+  const inquiryDialog = $('#inquiry-dialog');
+
+  function openDialog(dialog, trigger) {
+    closeMenu();
+    lastTrigger = trigger || document.activeElement;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    cursor.classList.remove('is-visible');
+  }
+
+  $$('[data-project]').forEach(button => {
+    button.addEventListener('click', () => {
+      const project = projects[button.dataset.project];
+      if (!project) return;
+      $('#project-title').textContent = project.title;
+      $('#project-type').textContent = project.type;
+      $('#project-description').textContent = project.description;
+      $('#project-image').src = './assets/' + project.image;
+      $('#project-image').alt = project.title + ' design exploration';
+      const disciplines = $('#project-disciplines');
+      disciplines.replaceChildren(...project.disciplines.map(label => {
+        const span = document.createElement('span');
+        span.textContent = label;
+        return span;
+      }));
+      pauseAllVideos();
+      openDialog(projectDialog, button);
+    });
+  });
+
+  $('.contact-trigger').addEventListener('click', event => openDialog(inquiryDialog, event.currentTarget));
+  $$('.dialog-close').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+  $$('.project-contact').forEach(link => link.addEventListener('click', () => projectDialog.close()));
+  $$('dialog').forEach(dialog => {
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = '';
+      lastTrigger?.focus({ preventScroll: true });
+      schedule();
+    });
+  });
+
+  $('#inquiry').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const service = String(data.get('service') || '');
+    const message = String(data.get('message') || '').trim();
+    const subject = 'EM Studios inquiry — ' + service.replace(/[\r\n]/g, ' ');
+    const body = 'Hello EM Studios,\n\nName: ' + name + '\nEmail: ' + email + '\nInterested in: ' + service + '\n\n' + message + '\n\nBest,\n' + name;
+    $('#form-status').textContent = 'Your brief is ready. Review it in your email app, then send it when you’re ready.';
+    window.location.href = 'mailto:ehabalhayekm@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+
+  function updatePointer() {
+    cursorFrame = 0;
+    if (!finePointer.matches || reducedMotion.matches) return;
+    pointer.currentX += (pointer.x - pointer.currentX) * 0.27;
+    pointer.currentY += (pointer.y - pointer.currentY) * 0.27;
+    cursor.style.transform = 'translate3d(' + pointer.currentX.toFixed(2) + 'px,' + pointer.currentY.toFixed(2) + 'px,0)';
+    if (Math.abs(pointer.x - pointer.currentX) + Math.abs(pointer.y - pointer.currentY) > 0.1) {
+      cursorFrame = requestAnimationFrame(updatePointer);
+    }
+  }
+
+  function configurePointer() {
+    cursor.classList.toggle('enabled', finePointer.matches && !reducedMotion.matches);
+    if (!finePointer.matches || reducedMotion.matches) {
+      cursor.classList.remove('is-visible');
+      cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+      heroVisual.style.cssText = '';
+      scenes.forEach(scene => $('.case-peek', scene).style.cssText = '');
+    }
+  }
+
+  document.addEventListener('pointermove', event => {
+    if (!finePointer.matches || reducedMotion.matches || event.pointerType === 'touch') return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    cursor.classList.add('is-visible');
+    const target = event.target instanceof Element ? event.target : null;
+    cursor.classList.toggle('over-project', !!target?.closest('[data-project]'));
+    cursor.classList.toggle('over-link', !!target?.closest('a,button,summary,input,select,textarea'));
+    if (!cursorFrame) cursorFrame = requestAnimationFrame(updatePointer);
+    if (scrollY < layout.heroHeight) {
+      const x = event.clientX / innerWidth - 0.5;
+      const y = event.clientY / innerHeight - 0.5;
+      heroVisual.style.setProperty('--hero-x', (x * 30).toFixed(2) + 'px');
+      heroVisual.style.setProperty('--hero-y', (y * 22).toFixed(2) + 'px');
+      heroVisual.style.setProperty('--hero-ry', (x * 7).toFixed(2) + 'deg');
+      heroVisual.style.setProperty('--hero-rx', (-y * 5).toFixed(2) + 'deg');
+    }
+  }, { passive: true });
+  document.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) cursor.classList.remove('is-visible');
+  });
+  scenes.forEach(scene => {
+    const peek = $('.case-peek', scene);
+    scene.addEventListener('pointermove', event => {
+      if (!finePointer.matches || reducedMotion.matches) return;
+      const rect = scene.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      peek.style.setProperty('--peek-x', (x * 70).toFixed(2) + 'px');
+      peek.style.setProperty('--peek-y', (y * 55).toFixed(2) + 'px');
+      peek.style.setProperty('--peek-rx', (-y * 8).toFixed(2) + 'deg');
+      peek.style.setProperty('--peek-ry', (x * 9).toFixed(2) + 'deg');
+    }, { passive: true });
+    scene.addEventListener('pointerleave', () => { peek.style.cssText = ''; });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseAllVideos();
+      cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+    } else schedule();
+  });
+
+  reducedMotion.addEventListener('change', () => {
+    configureReveals();
+    configureDeck();
+    configurePointer();
+  });
+  finePointer.addEventListener('change', configurePointer);
+  configureReveals();
+  configureDeck();
+  configurePointer();
+  measure();
+})();

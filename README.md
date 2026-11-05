@@ -1,53 +1,51 @@
 # EM Studios
 
-A new, independent EM Studios company website inspired by the four supplied design references. The original `ethanmarten/ethanportfolio` repository is unchanged.
+The EM Studios company website presents the studio as a point of contact between businesses and technology teams across Asia, Europe, and North America.
 
-## Run locally
+## Run and build
 
-Requires Node.js 20 or newer. No dependency installation is needed.
+Node.js 20 or newer. No dependencies or installation step.
 
-```sh
-npm run dev
-```
+    npm run dev
+    npm run check
+    npm run build
 
-Open `http://localhost:3000`.
+The production build is the self-contained static directory dist/. Existing hosting and domain settings are retained. The GitHub Pages workflow still validates pushes; its deployment remains manually triggered.
 
-```sh
-npm run check
-npm run build
-```
+## Experience
 
-Deploy the generated `dist/` directory to any static host. All asset links are relative, including those inside SVG image viewports, so deployment under a GitHub Pages repository path works.
+- A capsule navigation bar in the original blue/navy identity, with a responsive mobile menu.
+- A sculptural hero, pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
+- Three scroll-controlled project scenes on larger screens. Normal scrolling is preserved, and the numbered controls navigate through the same scenes.
+- Local six-second muted video previews follow the pointer. They load on demand, pause outside the visible scene, pause while a dialog is open, and do not autoplay for reduced-motion or data-saving preferences.
+- A horizontally browsable project gallery, a scroll-responsive contact arc, and a small adaptive cursor for fine pointers.
+- Clickable collaboration profiles with individual summaries. Mobile selection brings the summary into view.
+- Native project and inquiry dialogs, keyboard focus return, Escape/backdrop dismissal, labeled fields, and reduced-motion behavior.
+- Static content and images remain readable without JavaScript. Native service disclosures and direct contact links remain available.
 
-## GitHub Pages
+## Content
 
-The workflow in `.github/workflows/pages.yml` validates pushes to `main`. Deployment runs only when you manually dispatch the workflow, after configuring Pages. To use it, enable GitHub Pages in repository Settings → Pages → Source → GitHub Actions. GitHub Pages availability for private repositories depends on the account plan. Publishing the website or making the repository public is a separate decision. No custom domain is claimed or changed.
+The collaboration grid describes types of partners and target regions. It does not imply confirmed commercial relationships, registered offices, or endorsements from the reference agencies. Replace these profiles with verified partner information when available.
 
-## Features
+Atlas, Forma, and the Planora mobile direction are original concept explorations, not claims of commissioned client work or shipped applications. The four retained gallery items are independent visual/reference studies and are identified as such in their details.
 
-- Electric blue and navy visual identity, using the original supplied EM monogram and artwork.
-- Responsive home, service bento grid, concept gallery, studio, process, and contact sections.
-- Reversible, staggered scroll entrances and exits with vertical movement, opacity, scale, and blur. Layout coordinates are independent of animation transforms to avoid feedback. Includes desktop pointer tilt, spotlight, magnetic buttons, and ambient service artwork animation.
-- Reduced-motion support and visible content without JavaScript.
-- Working project filters, accessible native dialogs, keyboard focus return, mobile navigation, and scroll progress.
-- Contact links retained from the original portfolio. The inquiry form opens a prefilled email draft; it does not send or store submissions.
+The original contact address and WhatsApp, Telegram, and GitHub links are retained. The inquiry form only prepares a mailto draft; it does not send, store, or deliver an inquiry.
 
-## Content and assets
+## Artwork
 
-`assets/brand-board.png` and `assets/project-directions.png` are the supplied images. SVG viewports display specific regions without modifying the source artwork. The home and service reference images are also preserved in `assets/` for design handoff. Some references are low-resolution screenshots, so their artwork retains that source resolution.
+Project assets are local and have no third-party hotlinks:
 
-The four gallery images were reconstructed at 1536 × 1024 from the supplied references and encoded as WebP (about 100–242 KB each). They are standalone artwork without embedded category badges. The four gallery entries are explicitly identified as reference concept studies, not EM Studios client commissions. The three live project links are carried over from the original repository. External project availability was not independently verified. Replace the concept studies with original project images when ready.
+| Asset | Art direction |
+| --- | --- |
+| assets/em-bridge.webp | A continuous brushed-titanium bridge sculpture with cobalt and cyan rim light in a midnight studio. |
+| assets/atlas-platform.webp | A restrained financial-platform design on a dark laptop with floating dashboard panels. |
+| assets/forma-commerce.webp | Editorial ivory-and-cobalt commerce on a silver monitor and tablet in a sandstone studio. |
+| assets/planora-mobile.webp | Three titanium phones with an ivory-and-blue productivity and calendar concept. |
 
-Contact configuration is in `index.html` and `app.js`. Service dialog copy is in `app.js`. Layout, brand colors, and breakpoints are in `styles.css`. Google Fonts provides Inter and Orbitron with local system-font fallbacks.
+The corresponding motion MP4 assets are six-second H.264 loops made from these original stills with continuous camera movement. They are animated artwork previews, not recordings of functioning applications. The new WebP artwork totals about 460 KB; each video is about 400–450 KB. Prior artwork remains in the repository for continuity.
 
-## Verification
+## Editing
 
-- JavaScript syntax checks and production build passed.
-- Desktop browser visual review passed.
-- 375px content viewport review passed without horizontal overflow.
-- Mobile menu, service dialog, category filters, and scroll opacity checked in the browser.
-- Email delivery and production hosting were not tested; the form only prepares a draft.
+index.html contains the structure and main copy. styles.css contains layout, responsive rules, and motion styling. app.js contains project/profile data and interaction behavior. server.mjs is the local preview server, and build.mjs prepares the static deployment.
 
-## Source
-
-Original portfolio inspected at commit `916c95469a0d328144fd4616be4ba55d19b0c372`. This repository starts with a clean history and does not inherit the original site's Lovable binding, domain mapping, profile photo, CV, or deployment setup.
+There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
