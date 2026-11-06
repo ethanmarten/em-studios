@@ -1,10 +1,10 @@
-import {bounds,contain,stepBody,clamp} from './emi-motion.js';
-import {createFlatEmi} from './emi-flat.js';
+import {bounds,contain,stepBody,clamp} from './emi-motion.js?v=20261106b';
+import {createFlatEmi} from './emi-flat.js?v=20261106b';
 
 const asset=new URL('.',import.meta.url);
 const host=document.createElement('div');host.id='emi-companion';host.setAttribute('data-notranslate','');
 const root=host.attachShadow({mode:'open'});
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('emi-widget.css',asset);root.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('emi-widget.css?v=20261106b',asset);root.append(css);
 const template=document.createElement('template');
 template.innerHTML=`<div class="avatar-wrap"><button class="avatar" type="button" aria-expanded="false" aria-controls="emi-panel"><span class="avatar-shadow"></span><span class="avatar-fallback" aria-hidden="true"></span><canvas aria-hidden="true"></canvas></button><div class="tools"><button class="tool motion" type="button" aria-pressed="false">Ⅱ</button><button class="tool minimize" type="button">×</button></div><div class="hint" hidden></div></div><button class="restore" type="button" hidden><span></span>EMi</button><section class="panel" id="emi-panel" role="dialog" aria-modal="false" aria-labelledby="emi-title" hidden><header class="panel-header"><span class="badge" aria-hidden="true">EMi</span><div><h2 class="panel-title" id="emi-title">EMi</h2><p class="panel-subtitle"></p></div><div class="header-actions"><button class="icon-btn clear" type="button">↺</button><button class="icon-btn close" type="button">×</button></div></header><div class="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div><div class="suggestions"></div><p class="status" role="status" aria-live="polite"></p><form class="chat-form"><label class="sr-only" for="emi-input"></label><input class="chat-input" id="emi-input" name="message" type="text" autocomplete="off" maxlength="700" required><button class="send" type="submit" aria-label="Send">↑</button></form><p class="footer-note"></p></section>`;
 root.append(template.content.cloneNode(true));document.body.append(host);
@@ -127,7 +127,7 @@ async function load3D(){
  try{
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context){glFailed=true;host.dataset.renderer='fallback';return;}
-  const [THREE,{createEmiModel}]=await Promise.all([import('./vendor/three.module.js'),import('./emi-model.js')]);
+  const [THREE,{createEmiModel}]=await Promise.all([import('./vendor/three.module.js'),import('./emi-model.js?v=20261106b')]);
   renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
   renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
   scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1.72,1.72,2.4,-2.4,.1,30);camera.position.set(0,1.8,8);camera.lookAt(0,1.8,0);
