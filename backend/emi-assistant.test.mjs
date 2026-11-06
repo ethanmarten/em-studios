@@ -32,7 +32,7 @@ test('provider uses server token and constrained history, never returns credenti
 });
 test('OIDC is read afresh per request and provider failures are honest guide responses',async()=>{
  const auth=[];const handler=createEmiHandler({env:{},send:async(_url,options)=>{auth.push(options.headers.Authorization);return new Response('{}',{status:403});}});
- for(const token of ['first-token','second-token']){const result=await (await handler(request(payload,{'x-vercel-oidc-token':token}))).json();assert.equal(result.mode,'guide');assert.equal(result.notice,'ai_unavailable');}
+ for(const token of ['first-token','second-token']){const result=await (await handler(request(payload,{'x-vercel-oidc-token':token}))).json();assert.equal(result.mode,'guide');assert.equal(result.notice,'setup_required');}
  assert.deepEqual(auth,['Bearer first-token','Bearer second-token']);
 });
 test('empty output or network failure never pretends to be a model answer',async()=>{
