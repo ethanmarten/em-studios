@@ -566,19 +566,27 @@
     });
   });
 
-  $('#inquiry').addEventListener('submit', event => {
+  let pendingInquiry = null;
+  $('#inquiry').addEventListener('submit', async event => {
     event.preventDefault();
-    const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const name = String(data.get('name') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const service = String(data.get('service') || '');
-    const message = String(data.get('message') || '').trim();
-    const subject = 'EM Studios inquiry — ' + service.replace(/[\r\n]/g, ' ');
-    const body = 'Hello EM Studios,\n\nName: ' + name + '\nEmail: ' + email + '\nInterested in: ' + service + '\n\n' + message + '\n\nBest,\n' + name;
-    $('#form-status').textContent = 'Your brief is ready. Review it in your email app, then send it when you’re ready.';
-    window.location.href = 'mailto:ehabalhayekm@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const form=event.currentTarget;
+    if(!form.reportValidity()) return;
+    const button=form.querySelector('button[type="submit"]');
+    if(button.disabled) return;
+    const data=Object.fromEntries(new FormData(form));
+    const fingerprint=JSON.stringify(data);
+    if(!pendingInquiry||pendingInquiry.fingerprint!==fingerprint)pendingInquiry={fingerprint,id:crypto.randomUUID()};
+    const ar=document.documentElement.lang==='ar';
+    button.disabled=true;form.setAttribute('aria-busy','true');
+    $('#form-status').textContent=ar?'جارٍ إرسال طلبك…':'Sending your inquiry…';
+    try{
+      const response=await fetch('https://em-studios-inquiries.onrender.com/inquiries',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':pendingInquiry.id},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
+      const result=await response.json();
+      if(!response.ok||!result.ok)throw new Error(response.status===503?'configuration':response.status===429?'limit':'delivery');
+      $('#form-status').textContent=ar?'تم إرسال طلبك بنجاح. سنتواصل معك عبر بريدك.':'Your inquiry has been sent. We will reply to your email.';
+      form.reset();pendingInquiry=null;
+    }catch(error){$('#form-status').textContent=ar?(error.message==='configuration'?'إرسال البريد لم يُفعّل بعد. تواصل معنا مباشرة: contact@emstudios.tech':'تعذّر تأكيد الإرسال. بقيت رسالتك محفوظة في النموذج؛ حاول مجددًا أو راسل contact@emstudios.tech'):(error.message==='configuration'?'Email delivery is not activated yet. Contact contact@emstudios.tech directly.':'We could not confirm delivery. Your message is still in the form. Retry or contact contact@emstudios.tech.');}
+    finally{button.disabled=false;form.removeAttribute('aria-busy');}
   });
 
   function updatePointer() {

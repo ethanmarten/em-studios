@@ -56,3 +56,18 @@ The corresponding motion MP4 assets are six-second H.264 loops made from these o
 index.html contains the structure and main copy. styles.css contains layout, responsive rules, and motion styling. app.js contains project/profile data and interaction behavior. server.mjs is the local preview server, and build.mjs prepares the static deployment.
 
 The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg remains available as a scalable faceted version in the same geometry and palette; the hero uses assets/em-bridge.webp. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
+
+
+## Studio services, languages, and live portfolio
+
+The homepage leads with direct development, design, and automation services. The three service pages under `/services/` describe deliverables and process. Live portfolio screenshots link to the three supplied public projects; no payment backend, commercial metrics, or client endorsement is implied. Concept work remains separate. Client feedback is held until genuine quotes and publication consent are supplied.
+
+`studio.js` applies the English/Arabic dictionary in `translations.json`. Manual language selection persists locally and overrides IP-based defaults. `/api/studio-locale` uses Vercel country headers without retaining the visitor’s IP; browser language is the fallback. On the main domain this endpoint is served by the portfolio gateway server, before the personal app. The gateway also forwards `/services/*`, `/studio.js`, and `/translations.json` to the company deployment.
+
+## Inquiry API on Render
+
+`backend/inquiry-server.mjs` runs independently with Node 20+ and no dependencies. It accepts JSON at `POST /inquiries`, limits payload and field sizes, checks allowed browser origins, rate-limits by client IP, and keeps successful request IDs for safe retries within one running instance. Provider idempotency protects retries across restarts. The limits are in-memory and reset on process restart; use shared storage before scaling horizontally.
+
+The recipient is fixed to `contact@emstudios.tech`. Set `RESEND_API_KEY` in the Render service dashboard and verify the `emstudios.tech` sending domain with Resend. `MAIL_FROM` defaults to `EM Studios <contact@emstudios.tech>`. No secrets belong in Git or the browser. `/health` reports service health and whether a mail credential is configured. A provider acceptance is required before the form reports success; this does not guarantee mailbox delivery. Without the credential the API returns 503 and the form keeps the visitor’s text with an explicit delivery-not-configured notice. The domain’s receiving mailbox/MX must also exist.
+
+Run `npm test` for API validation, fixed-recipient, provider-failure, and retry checks. Render Free can sleep on idle; the form allows up to 90 seconds and never reports an unconfirmed send as success.

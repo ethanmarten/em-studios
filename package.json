@@ -1,1 +1,15 @@
-{"name":"em-studios","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node server.mjs","build":"node build.mjs","check":"node --check app.js && node --check server.mjs && node --check build.mjs"},"engines":{"node":">=20"}}
+{
+  "name": "em-studios",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node build.mjs",
+    "check": "node --check app.js && node --check server.mjs && node --check build.mjs && node --check studio.js && node --check backend/inquiry-server.mjs",
+    "test": "node --test backend/inquiry-server.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
