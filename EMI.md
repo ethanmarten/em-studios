@@ -4,9 +4,10 @@ EMi is an isolated Shadow DOM widget on the company homepage and its three servi
 
 ## Runtime
 
-- Deferred loader → widget → local Three.js renderer and original articulated geometry. No external model, textures, fonts or runtime CDN are needed.
-- WebGL unavailable/context lost → articulated SVG fallback with the same chat and drag controls.
-- Click/Enter opens text chat; drag picks up the robot; release applies bounded gravity, wall collision and damped landing. After inactivity it waves, sits, then sleeps. Pointer proximity/scroll wakes it.
+- Deferred loader → isolated widget → Canvas 2D compositing of approved, pre-rendered 3D character assets. Appearance is identical on browsers with and without WebGL. This is a reference-based rendered character, not an interactive polygon mesh.
+- `emi-reference-v2.webp` is the supplied character extracted onto transparency. `emi-poses-v2.webp` is a 4×3 identity-preserving action atlas. Both were produced using the built-in image generator from the user's reference and encoded as WebP with alpha. Neither the previous procedural mesh nor the old flat robot is loaded.
+- Click/Enter opens text chat. Drag picks it up with reaching hands and swinging lower limbs; release estimates recent gesture velocity and applies substepped gravity, one small bounce, landing, and dust-off. There is no scroll-induced body tilt or spin.
+- Idle sequence: entrance peek/wave → yawn at16s → sit at19s → yawn at25.5s → sleep at28.5s. Interaction wakes it with an uninterrupted2.6s stretch. Head articulation/look-direction frames track nearby pointers.
 - Pause and minimize controls are saved locally. `prefers-reduced-motion` disables idle animation and throwing; background tabs, minimized widgets, and existing open dialogs stop rendering.
 - Chat history stays in memory and resets on a new page load or Clear. Only display preferences are saved in localStorage. Messages sent for an AI response may be processed by Vercel AI Gateway and its selected provider under their policies. Do not enter secrets or sensitive personal information. There is no application-side conversation database or message logging.
 
@@ -22,6 +23,12 @@ Requests require a canonical Origin, valid JSON, 1–6 user/assistant messages, 
 
 ## Validation
 
-`npm run check && npm test && npm run build` covers existing inquiry behavior, backend input/origin/rate checks, mocked AI and failure modes, physics at320–1920px, and model transforms/framing for all nine poses. Gateway: clean generated output, then `VERCEL=1 npm run build && npx tsc --noEmit`.
+`npm run check && npm test && npm run build` covers existing inquiry behavior, backend input/origin/rate checks, mocked AI and failure modes, physics at320–1920px, throw direction/bounce at slow and fast frame rates, and yawn/sleep/wake/recovery sequences. Gateway: clean generated output, then `VERCEL=1 npm run build && npx tsc --noEmit`.
 
-Browser QA should cover click vs drag, bounded landing, sleeping/waking, pause/minimize/restore, Arabic/English, keyboard Escape, the contact link opening the existing dialog, responsive chat and WebGL fallback. A cloud browser without GPU/WebGL cannot verify the final GPU-rendered materials; report that limitation.
+Browser QA should cover click vs drag, bounded landing, sleeping/waking, pause/minimize/restore, Arabic/English, keyboard Escape, the contact link opening the existing dialog, responsive chat and reference appearance. The reference renderer requires only Canvas2D; no GPU/WebGL fallback changes the character identity.
+
+## Reference asset prompts
+
+Cutout (background-extraction): extract the exact supplied robot onto transparent background; preserve pose, proportions, broad glossy face, curved cyan eyes, titanium trim, navy armor, EM/infinity chest, hand-on-hip stance and silver-soled boots. Remove only background/floor, no antenna or redesign.
+
+Atlas (identity-preserve): regular4×3 transparent sprite sheet, same character/materials/camera/scale. Ordered poses: relaxed, wave, look left, look right; held/reaching/dangling, falling/arms out, crouched landing, dust shoulder; open-mouth yawn, both-arms-overhead stretch, seated sleep, seated awake. No labels/grid, padding and consistent baseline.
