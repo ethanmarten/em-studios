@@ -472,15 +472,15 @@
   const partnerships = {
     studios: { number: '01 / TECHNOLOGY STUDIOS', title: 'Your expertise. A wider horizon.', text: 'Bring your engineering strengths to projects beyond your usual market. We help align the brief, the right opportunity, and a practical way of working together.', cta: 'Become a studio partner' },
     products: { number: '02 / PRODUCT TEAMS', title: 'A fresh perspective. The right support.', text: 'Connect with complementary design and development expertise for your next launch, redesign, or product chapter. We coordinate the scope and the conversation.', cta: 'Talk about your product' },
-    founders: { number: '03 / AMBITIOUS FOUNDERS', title: 'From a first idea to the right team.', text: 'Turn an ambition into a clear brief. We help you understand what needs building, connect the relevant specialists, and organise a realistic path forward.', cta: 'Share your ambition' },
+    founders: { number: '03 / AMBITIOUS FOUNDERS', title: 'From a first idea to the right team.', text: 'Start with a clear brief. We define what needs building, plan the design and development, and agree milestones before the project begins.', cta: 'Share your ambition' },
     design: { number: '04 / CREATIVE PARTNERS', title: 'Good design meets thoughtful engineering.', text: 'Partner on identity, product design, and digital experiences. We connect creative direction with the technical people who can bring it to life.', cta: 'Explore a collaboration' },
-    asia: { number: '05 / ACROSS ASIA', title: 'Local expertise. Broader possibilities.', text: 'For businesses and technology studios in Asia looking toward Europe and North America. A shared point of contact helps bridge the brief, the communication, and the work.', cta: 'Start a cross-border conversation' },
-    west: { number: '06 / EUROPE & THE AMERICAS', title: 'New connections. A shared direction.', text: 'For businesses exploring technology and creative collaborations across Asia. We help define what you need, connect complementary expertise, and keep communication clear.', cta: 'Find your connection' }
+    asia: { number: '05 / ACROSS ASIA', title: 'Local expertise. Broader possibilities.', text: 'For teams in Asia exploring projects with Europe and North America. We clarify the brief, communication needs, and responsibilities before agreeing a collaboration.', cta: 'Start a cross-border conversation' },
+    west: { number: '06 / EUROPE & THE AMERICAS', title: 'New connections. A shared direction.', text: 'For businesses in Europe and North America exploring technology collaboration with Asia. We assess the skills needed and agree scope and communication before work begins.', cta: 'Find your connection' }
   };
   const partnerGrid = $('.partner-grid');
   const partnerDetail = $('.partner-detail');
   const partnerButtons = $$('[data-partner]');
-  const defaultPartner = { number: 'YOUR NEXT CONNECTION', title: 'It starts with a conversation.', text: 'A shared ambition. Complementary expertise. One clear way forward.', cta: 'Meet your next possibility' };
+  const defaultPartner = { number: 'YOUR NEXT CONNECTION', title: 'It starts with a conversation.', text: 'We start with your goals, confirm the expertise needed, and agree responsibilities before work begins.', cta: 'Discuss a partnership' };
   let selectedPartner = '';
   partnerButtons.forEach(button => {
     button.addEventListener('click', () => {
@@ -586,13 +586,45 @@
   });
 
   let pendingInquiry = null;
+  const inquiryFields = ['name', 'email', 'message'].map(name => $('#inquiry').elements.namedItem(name));
+  function validateInquiryField(field) {
+    const ar = document.documentElement.lang === 'ar';
+    field.setCustomValidity('');
+    let message = '';
+    if (!field.value.trim()) {
+      const messages = {
+        name: ar ? 'أدخل اسمك لنعرف كيف نخاطبك.' : 'Please enter your name so we know how to address you.',
+        email: ar ? 'أدخل بريدًا إلكترونيًا يمكننا الرد عليه.' : 'Please enter an email address we can reply to.',
+        message: ar ? 'اكتب نبذة قصيرة عمّا تريد بناءه أو تحسينه.' : 'Please briefly describe what you want to build or improve.'
+      };
+      message = messages[field.name];
+    } else if (field.name === 'email' && (field.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim()))) {
+      message = ar ? 'أدخل بريدًا صالحًا، مثل name@example.com.' : 'Enter a valid email address, such as name@example.com.';
+    }
+    field.setCustomValidity(message);
+    field.setAttribute('aria-invalid', String(!field.validity.valid));
+  }
+  inquiryFields.forEach(field => {
+    field.addEventListener('invalid', () => validateInquiryField(field));
+    field.addEventListener('input', () => {
+      if (field.hasAttribute('aria-invalid')) validateInquiryField(field);
+    });
+  });
+  $('#inquiry').addEventListener('reset', () => {
+    inquiryFields.forEach(field => {
+      field.setCustomValidity('');
+      field.removeAttribute('aria-invalid');
+    });
+  });
   $('#inquiry').addEventListener('submit', async event => {
     event.preventDefault();
     const form=event.currentTarget;
+    inquiryFields.forEach(validateInquiryField);
     if(!form.reportValidity()) return;
     const button=form.querySelector('button[type="submit"]');
     if(button.disabled) return;
     const data=Object.fromEntries(new FormData(form));
+    for (const name of ['name', 'email', 'message']) data[name] = data[name].trim();
     const fingerprint=JSON.stringify(data);
     if(!pendingInquiry||pendingInquiry.fingerprint!==fingerprint)pendingInquiry={fingerprint,id:crypto.randomUUID()};
     const ar=document.documentElement.lang==='ar';
@@ -607,7 +639,14 @@
       inquiryDialog.close();
       $('#inquiry-notification-message').textContent=ar?'تم إرسال استفسارك. سنرد على بريدك الإلكتروني.':'Your inquiry has been sent. We will reply to your email.';
       inquiryNotification.hidden=false;
-    }catch(error){$('#form-status').textContent=ar?(error.message==='configuration'?'إرسال البريد لم يُفعّل بعد. تواصل معنا مباشرة: contact@emstudios.tech':'تعذّر تأكيد الإرسال. بقيت رسالتك محفوظة في النموذج؛ حاول مجددًا أو راسل contact@emstudios.tech'):(error.message==='configuration'?'Email delivery is not activated yet. Contact contact@emstudios.tech directly.':'We could not confirm delivery. Your message is still in the form. Retry or contact contact@emstudios.tech.');}
+    }catch(error){
+      const messages = {
+        configuration: ar ? 'خدمة الإرسال غير متاحة حاليًا. بقي النص في النموذج؛ يمكنك مراسلتنا مباشرة: contact@emstudios.tech' : 'Sending is temporarily unavailable. Your text is still in the form; email contact@emstudios.tech directly.',
+        limit: ar ? 'أُرسلت محاولات كثيرة. انتظر 15 دقيقة قبل المحاولة مجددًا، أو راسل contact@emstudios.tech. بقي النص في النموذج.' : 'Too many attempts. Wait 15 minutes before retrying, or email contact@emstudios.tech. Your text is still in the form.',
+        delivery: ar ? 'تعذّر تأكيد الإرسال. بقي النص في النموذج؛ حاول مجددًا أو راسل contact@emstudios.tech.' : 'We could not confirm sending. Your text is still in the form; retry or email contact@emstudios.tech.'
+      };
+      $('#form-status').textContent=messages[error.message]||messages.delivery;
+    }
     finally{button.disabled=false;form.removeAttribute('aria-busy');}
   });
 
