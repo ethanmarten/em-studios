@@ -71,3 +71,10 @@ The homepage leads with direct development, design, and automation services. The
 The recipient is fixed to `contact@emstudios.tech`. Set `RESEND_API_KEY` in the Render service dashboard and verify the `emstudios.tech` sending domain with Resend. `MAIL_FROM` defaults to `EM Studios <contact@emstudios.tech>`. No secrets belong in Git or the browser. `/health` reports service health and whether a mail credential is configured. A provider acceptance is required before the form reports success; this does not guarantee mailbox delivery. Without the credential the API returns 503 and the form keeps the visitor’s text with an explicit delivery-not-configured notice. The domain’s receiving mailbox/MX must also exist.
 
 Run `npm test` for API validation, fixed-recipient, provider-failure, and retry checks. Render Free can sleep on idle; the form allows up to 90 seconds and never reports an unconfirmed send as success.
+
+
+## Inquiry confirmation and review preview
+
+Successful provider acceptance closes the inquiry dialog and opens a dismissible, branded notification at the top of the page. It announces the success in the current language. Failed requests retain their form content and show an error; they never trigger the success notification.
+
+The feedback carousel uses original illustrative text with prominent sample labels on every card and a section disclosure. Its five-star examples are design placeholders, not verified client ratings or an aggregate score. Replace them only with genuine approved feedback. The continuous loop pauses on hover, focus, or its pause button, and respects reduced motion; duplicate cards are hidden from assistive technology.

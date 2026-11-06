@@ -566,6 +566,25 @@
     });
   });
 
+  const inquiryNotification = $('#inquiry-notification');
+  $('.notification-dismiss').addEventListener('click', () => {
+    const restoreFocus=inquiryNotification.contains(document.activeElement);
+    inquiryNotification.hidden=true;
+    if(restoreFocus)lastTrigger?.focus({preventScroll:true});
+  });
+  const reviewTrack=$('.review-track');
+  const reviewCopy=$('.review-set').cloneNode(true);
+  reviewCopy.setAttribute('aria-hidden','true');
+  reviewTrack.append(reviewCopy);
+  const reviewPause=$('.review-pause');
+  reviewPause.addEventListener('click',()=>{
+    const paused=reviewPause.getAttribute('aria-pressed')!=='true';
+    reviewPause.setAttribute('aria-pressed',String(paused));
+    reviewTrack.classList.toggle('is-paused',paused);
+    $('.review-pause-label').textContent=paused?'Resume reviews':'Pause reviews';
+    reviewPause.querySelector('[aria-hidden]').textContent=paused?'▶':'Ⅱ';
+  });
+
   let pendingInquiry = null;
   $('#inquiry').addEventListener('submit', async event => {
     event.preventDefault();
@@ -583,8 +602,11 @@
       const response=await fetch('https://em-studios-inquiries.onrender.com/inquiries',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':pendingInquiry.id},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
       const result=await response.json();
       if(!response.ok||!result.ok)throw new Error(response.status===503?'configuration':response.status===429?'limit':'delivery');
-      $('#form-status').textContent=ar?'تم إرسال طلبك بنجاح. سنتواصل معك عبر بريدك.':'Your inquiry has been sent. We will reply to your email.';
+      $('#form-status').textContent='';
       form.reset();pendingInquiry=null;
+      inquiryDialog.close();
+      $('#inquiry-notification-message').textContent=ar?'تم إرسال استفسارك. سنرد على بريدك الإلكتروني.':'Your inquiry has been sent. We will reply to your email.';
+      inquiryNotification.hidden=false;
     }catch(error){$('#form-status').textContent=ar?(error.message==='configuration'?'إرسال البريد لم يُفعّل بعد. تواصل معنا مباشرة: contact@emstudios.tech':'تعذّر تأكيد الإرسال. بقيت رسالتك محفوظة في النموذج؛ حاول مجددًا أو راسل contact@emstudios.tech'):(error.message==='configuration'?'Email delivery is not activated yet. Contact contact@emstudios.tech directly.':'We could not confirm delivery. Your message is still in the form. Retry or contact contact@emstudios.tech.');}
     finally{button.disabled=false;form.removeAttribute('aria-busy');}
   });

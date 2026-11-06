@@ -28,7 +28,7 @@
   translating=false;
  }
  document.querySelectorAll('.language-toggle').forEach(b=>b.addEventListener('click',()=>{chosen=lang==='ar'?'en':'ar';lang=chosen;storage.set(lang);translate();}));
- Promise.all([fetch('/translations.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json();}),chosen?Promise.resolve(null):fetch('/api/studio-locale',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,geo])=>{ready=true;document.querySelectorAll('.language-toggle').forEach(b=>{b.disabled=false;});dictionary=data;reverse=new Map(Object.entries(data).map(([a,b])=>[b,a]));if(!chosen&&['en','ar'].includes(geo?.language))lang=geo.language;translate();}).catch(()=>{ready=true;lang='en';translate();});
+ Promise.all([fetch('/translations.json?v=2').then(r=>{if(!r.ok)throw Error();return r.json();}),chosen?Promise.resolve(null):fetch('/api/studio-locale',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,geo])=>{ready=true;document.querySelectorAll('.language-toggle').forEach(b=>{b.disabled=false;});dictionary=data;reverse=new Map(Object.entries(data).map(([a,b])=>[b,a]));if(!chosen&&['en','ar'].includes(geo?.language))lang=geo.language;translate();}).catch(()=>{ready=true;lang='en';translate();});
  new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;translate();});}}).observe(document.body,{childList:true,characterData:true,subtree:true});
  if(document.body.classList.contains('service-page')){
   const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.mobile-navigation');
