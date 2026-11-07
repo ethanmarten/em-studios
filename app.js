@@ -136,20 +136,6 @@
     schedule();
   }
 
-  function pauseAllVideos() {
-    scenes.forEach(scene => $('video', scene).pause());
-  }
-
-  function playSceneVideo(scene) {
-    if (reducedMotion.matches || navigator.connection?.saveData || document.hidden || document.querySelector('dialog[open]')) return;
-    const video = $('video', scene);
-    if (!video.getAttribute('src')) {
-      video.src = video.dataset.src;
-      video.load();
-    }
-    if (video.paused) video.play().catch(() => {});
-  }
-
   function activateScene(index) {
     if (!deckEnabled || index === activeScene) return;
     activeScene = index;
@@ -158,7 +144,6 @@
       scene.classList.toggle('is-active', active);
       scene.setAttribute('aria-hidden', String(!active));
       scene.inert = !active;
-      if (!active) $('video', scene).pause();
     });
     deckButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
@@ -174,7 +159,6 @@
         scene.removeAttribute('aria-hidden');
         scene.classList.add('is-active');
       });
-      pauseAllVideos();
     }
     if (deckEnabled) activateScene(0);
     measure();
@@ -197,7 +181,8 @@
     const viewport = innerHeight;
     const compactHeader = header.classList.contains('scrolled') ? y > 32 : y > 110;
     header.classList.toggle('scrolled', compactHeader);
-    const onLight = layout.lightSections.some(section => y + 60 >= section.top && y + 60 < section.bottom);
+    const onLight = layout.lightSections.some(section => y + 60 >= section.top && y + 60 < section.bottom) ||
+      (y + 60 >= layout.moreTop + layout.moreHeight * 0.4 && y + 60 < layout.moreTop + layout.moreHeight);
     header.classList.toggle('on-light', onLight);
     const scrollRange = Math.max(1, document.documentElement.scrollHeight - viewport);
     progressBar.style.transform = 'scaleX(' + clamp(y / scrollRange) + ')';
@@ -210,15 +195,6 @@
     if (deckEnabled) {
       const p = clamp((y - layout.deckTop) / layout.deckTravel);
       activateScene(Math.min(scenes.length - 1, Math.floor(p * scenes.length)));
-      const inDeck = y + viewport > layout.deckTop + 100 && y < layout.deckTop + layout.deckHeight;
-      if (inDeck) playSceneVideo(scenes[activeScene]);
-      else pauseAllVideos();
-    } else {
-      scenes.forEach(scene => {
-        const rect = scene.getBoundingClientRect();
-        if (rect.top < viewport * 0.7 && rect.bottom > viewport * 0.3) playSceneVideo(scene);
-        else $('video', scene).pause();
-      });
     }
 
     paintReel();
@@ -544,7 +520,6 @@
       span.textContent = label;
       return span;
     }));
-    pauseAllVideos();
     openDialog(projectDialog, button.classList.contains('reel-copy') ? reelPause : button);
   });
 
@@ -668,7 +643,6 @@
       cancelAnimationFrame(cursorFrame);
       cursorFrame = 0;
       heroVisual.style.cssText = '';
-      scenes.forEach(scene => $('.case-peek', scene).style.cssText = '');
     }
   }
 
@@ -693,23 +667,8 @@
   document.addEventListener('pointerout', event => {
     if (!event.relatedTarget) cursor.classList.remove('is-visible');
   });
-  scenes.forEach(scene => {
-    const peek = $('.case-peek', scene);
-    scene.addEventListener('pointermove', event => {
-      if (!finePointer.matches || reducedMotion.matches) return;
-      const rect = scene.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      peek.style.setProperty('--peek-x', (x * 70).toFixed(2) + 'px');
-      peek.style.setProperty('--peek-y', (y * 55).toFixed(2) + 'px');
-      peek.style.setProperty('--peek-rx', (-y * 8).toFixed(2) + 'deg');
-      peek.style.setProperty('--peek-ry', (x * 9).toFixed(2) + 'deg');
-    }, { passive: true });
-    scene.addEventListener('pointerleave', () => { peek.style.cssText = ''; });
-  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      pauseAllVideos();
       cancelAnimationFrame(cursorFrame);
       cursorFrame = 0;
       cancelAnimationFrame(reelFrame);

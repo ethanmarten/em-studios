@@ -17,7 +17,7 @@ The production build is the self-contained static directory dist/. Existing host
 - The supplied blue EM identity in the navigation and footer, with its entrance animation preserved. The full-width capsule contracts into a compact navigation bar after scrolling, including a responsive mobile version.
 - The original brushed-titanium loop sculpture is restored in the hero, with pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
 - Three scroll-controlled project scenes on larger screens. Normal scrolling is preserved, and the numbered controls navigate through the same scenes.
-- Local six-second muted video previews follow the pointer. They load on demand, pause outside the visible scene, pause while a dialog is open, and do not autoplay for reduced-motion or data-saving preferences.
+- Project scenes retain their large background artwork and concept buttons, without floating video overlays. The following project gallery transitions from navy to white, continuing into the partnerships section.
 - A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A small adaptive cursor is retained.
 - A continuous circular contact gallery with ten clickable previews, including three new original studies. It completes a gentle revolution in 160 seconds without pointer movement or scrolling. A pause/resume control and keyboard-focus pause support exploration; offscreen, hidden-tab, and reduced-motion states stop animation.
 - A founder section below the footer’s opening divider introduces Ehab M. Alhayek and links to the personal profile at `/ehabalhayek/`.
