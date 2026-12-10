@@ -4,3 +4,4 @@ for(const file of ['index.html','styles.css','app.js','studio.js','translations.
 await cp('assets','dist/assets',{recursive:true});console.log('Built EM Studios → dist');
 
 await cp('services','dist/services',{recursive:true});
+await cp('tools','dist/tools',{recursive:true});

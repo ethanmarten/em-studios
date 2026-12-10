@@ -31,7 +31,7 @@ The collaboration grid describes types of partners and target regions. It does n
 
 Atlas, Forma, the Planora mobile direction, Meridian, Aurea, and Serein are original concept explorations, not claims of commissioned client work or shipped applications. The four retained gallery items are independent visual/reference studies and are identified as such in their details.
 
-The original contact address and WhatsApp, Telegram, and GitHub links are retained. The inquiry form only prepares a mailto draft; it does not send, store, or deliver an inquiry.
+The original contact address and WhatsApp, Telegram, and GitHub links are retained. The inquiry form submits validated project inquiries to the Render-hosted Node.js API, which applies origin checks, input validation, rate limiting, and idempotency before sending through Resend. The API does not expose inquiry contents publicly. Delivery depends on the configured Render service and Resend credentials.
 
 ## Artwork
 
@@ -57,6 +57,10 @@ index.html contains the structure and main copy. styles.css contains layout, res
 
 The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg remains available as a scalable faceted version in the same geometry and palette; the hero uses assets/em-bridge.webp. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
 
+
+## Interactive project brief builder
+
+`/tools/project-brief/` is a free, bilingual (English/Arabic) browser-based project brief builder. Visitors can describe a project, choose capabilities, set timing and an optional budget range, then generate a structured brief to copy, download as text, or share by email. The tool performs generation entirely in the visitor's browser; it does not transmit or persist form answers. Its `WebApplication` structured data and sitemap entry describe the actual utility, not a mockup or a claim of paid product traction. The homepage links directly to the tool. The production build copies `tools/` into `dist/tools/`.
 
 ## Studio services, languages, and live portfolio
 
