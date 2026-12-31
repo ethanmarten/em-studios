@@ -21,6 +21,7 @@
     menu.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-is-open', open);
     root.classList.toggle('dialog-open', open);
+    schedule();
     if (returnFocus) menu.focus();
   }
   menu.addEventListener('click', () => setMenu(mobileNav.hidden));
@@ -95,10 +96,12 @@
     scrollTo({ top: process.offsetTop + range * ((index + 0.5) / steps.length), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   }));
 
+  const heroFrame = $('.hero-frame');
   let queued = false;
   function paint() {
     queued = false;
     header.classList.toggle('is-scrolled', scrollY > 24);
+    header.classList.toggle('over-dark', !!heroFrame && mobileNav.hidden && heroFrame.getBoundingClientRect().bottom > 60);
     if (words.length && !reducedMotion.matches) {
       const box = statement.getBoundingClientRect();
       if (box.top < innerHeight && box.bottom > -200) {
