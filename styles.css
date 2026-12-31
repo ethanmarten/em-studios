@@ -126,7 +126,7 @@ button.round:disabled{opacity:.35;cursor:default;transform:none}
 .spiral{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .spiral canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .hero-frame{position:relative;isolation:isolate;overflow:hidden;display:grid;height:calc(100svh - 24px);min-height:620px;max-height:1200px;border-radius:0 0 44px 44px;background:radial-gradient(70% 70% at 50% 45%,#0b1838,#05070d 75%);color:#f4f5f7}
-.hero-frame::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(62% 40% at 50% 74%,#05070dd9,transparent),radial-gradient(60% 34% at 50% 44%,#05070d8c,transparent)}
+.hero-frame::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#05070de6 56px,#05070d99 90px,transparent 150px),radial-gradient(62% 40% at 50% 74%,#05070dd9,transparent),radial-gradient(60% 34% at 50% 44%,#05070d8c,transparent)}
 .hero-content{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:90px 40px;text-align:center}
 .wordmark{font-weight:500;font-size:clamp(4.1rem,17.2vw,19rem);line-height:1;letter-spacing:-.065em;white-space:nowrap;padding-inline-end:.05em;text-shadow:0 0 .5em #2f6bff59}
 .hero h1{margin-top:clamp(18px,2.6vh,34px);font-size:clamp(1.6rem,3vw,3.1rem);line-height:1.12;letter-spacing:-.035em}
