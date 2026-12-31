@@ -16,7 +16,7 @@ The production build is the self-contained static directory dist/. Existing host
 
 - Pale grey canvas, near-black type, pill buttons and cards with cut-out corners, in a light and a dark theme. Geist (Latin) and IBM Plex Sans Arabic are self-hosted in `assets/fonts/`.
 - The H1 carries the primary keyword: "Web development and management" / "برمجة المواقع وإدارتها".
-- Hero artwork (`assets/hero-light.webp`, `assets/hero-dark.webp`) is composed from the Planora and QuantumYield images. A draggable deck shows the published websites.
+- Hero artwork (`assets/hero-light.webp`, `assets/hero-dark.webp`) places the founder photo in front of drawn code screens. A draggable deck shows the published websites.
 - Published websites open in a new tab. Every project also has a details dialog with a shareable URL (`/#project-forma`); the browser Back button closes it.
 - Horizontal design gallery with category filters, service cards, a four-step process that sharpens with the scroll, founder section, ways to work, questions, and one inquiry dialog available from every page.
 - Everything is readable without JavaScript, and all effects respect `prefers-reduced-motion`.
