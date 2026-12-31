@@ -14,7 +14,7 @@ const wrap=$('.avatar-wrap'),avatar=$('.avatar'),canvas=$('canvas'),fallback=$('
 fallback.src=new URL('emi-reference-v2.webp',asset).href;fallback.hidden=true;
 const storage={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let ar=document.documentElement.lang==='ar',paused=storage.get('emi-motion')==='paused',minimized=storage.get('emi-minimized')==='1';
+let ar=document.documentElement.lang==='ar',paused=storage.get('emi-motion')==='paused',minimized=storage.get('emi-minimized')!=='0';
 let open=false,busy=false,blocked=false,drag=null,suppressClick=false,raf=0,lastFrame=0,controller=null,history=[],mode='ready';
 let size={width:148,height:166},box,body={x:0,y:0,vx:0,vy:0,angle:0,spin:0},falling=false,talkingUntil=0,lastInteraction=performance.now(),look={x:0,y:0},pointer={x:0,y:0},pose='peek';
 const behavior=createBehavior(performance.now());
@@ -33,7 +33,7 @@ function updateLabels(){
  avatar.setAttribute('aria-label',t('EMi assistant. Click to chat, or drag to play.','المساعد إيمي. اضغط للمحادثة أو اسحب للّعب.'));
  $('.motion').setAttribute('aria-label',paused?t('Resume EMi motion','استئناف حركة إيمي'):t('Pause EMi motion','إيقاف حركة إيمي'));
  $('.motion').setAttribute('aria-pressed',String(paused));$('.motion').textContent=paused?'▶':'Ⅱ';host.toggleAttribute('data-paused',paused||motionPreference.matches);
- $('.minimize').setAttribute('aria-label',t('Minimize EMi','تصغير إيمي'));$('.restore').setAttribute('aria-label',t('Show EMi assistant','إظهار المساعد إيمي'));
+ $('.minimize').setAttribute('aria-label',t('Minimize EMi','تصغير إيمي'));$('.restore').setAttribute('aria-label',t('Ask EMi, the EM Studios assistant','اسأل EMi، مساعد EM Studios'));$('.restore').lastChild.textContent=t('Ask EMi','اسأل EMi');
  $('.panel-subtitle').textContent=mode==='ai'?t('EM Studios · AI assistant','EM Studios · مساعد ذكي'):mode==='guide'?t('EM Studios · Studio guide','EM Studios · دليل الاستوديو'):t('Your EM Studios companion','مساعدك في EM Studios');
  $('.close').setAttribute('aria-label',t('Close conversation','إغلاق المحادثة'));$('.clear').setAttribute('aria-label',t('Clear this conversation','مسح هذه المحادثة'));
  input.placeholder=t('Ask about your next project…','اسأل عن مشروعك القادم…');$('.sr-only').textContent=t('Your question for EMi','سؤالك لإيمي');$('.send').setAttribute('aria-label',t('Send message','إرسال الرسالة'));messages.setAttribute('aria-label',t('Conversation with EMi','المحادثة مع إيمي'));
@@ -46,7 +46,7 @@ function addMessage(role,text,links=[]){
  const div=document.createElement('div');div.className='message '+role;
  if(role==='assistant'){const label=document.createElement('span');label.className='message-name';label.textContent='EMi';div.append(label);}
  const p=document.createElement('p');p.textContent=text;div.append(p);
- if(links.length){const actions=document.createElement('div');actions.className='message-links';for(const link of links.slice(0,3)){try{const url=new URL(link.url);if(url.protocol!=='https:'||url.hostname!=='emstudios.tech')continue;const a=document.createElement('a');a.href=url.href;a.textContent=link.label+' ↗';a.addEventListener('click',event=>{if(url.pathname==='/'&&url.hash==='#contact'&&document.querySelector('.contact-trigger')){event.preventDefault();closeChat(false);document.querySelector('.contact-trigger').click();}else closeChat(false);});actions.append(a);}catch{}}div.append(actions);}
+ if(links.length){const actions=document.createElement('div');actions.className='message-links';for(const link of links.slice(0,3)){try{const url=new URL(link.url);if(url.protocol!=='https:'||url.hostname!=='emstudios.tech')continue;const a=document.createElement('a');a.href=url.href;a.textContent=link.label;a.addEventListener('click',event=>{if(url.pathname==='/'&&url.hash==='#contact'&&document.querySelector('.contact-trigger')){event.preventDefault();closeChat(false);document.querySelector('.contact-trigger').click();}else closeChat(false);});actions.append(a);}catch{}}div.append(actions);}
  messages.append(div);messages.scrollTop=messages.scrollHeight;return div;
 }
 function welcome(){addMessage('assistant',t('Hi, I’m EMi. Tell me what you’d like to build or improve, and I’ll help you explore the next step.','أهلًا، أنا إيمي. احكيلي شو حابب تبني أو تطوّر، وبساعدك تتعرّف على الخطوة التالية.'));}
@@ -76,7 +76,7 @@ $('.clear').addEventListener('click',()=>{controller?.abort('clear');history=[];
 root.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){event.stopPropagation();closeChat();}});
 $('.motion').addEventListener('click',()=>{paused=!paused;lastFrame=0;storage.set('emi-motion',paused?'paused':'running');updateLabels();interact();});
 function minimize(value){minimized=value;storage.set('emi-minimized',value?'1':'0');wrap.hidden=value;$('.restore').hidden=!value;if(value){closeChat(false);stop();}else{resize();interact();}}
-$('.minimize').addEventListener('click',()=>minimize(true));$('.restore').addEventListener('click',()=>minimize(false));
+$('.minimize').addEventListener('click',()=>minimize(true));$('.restore').addEventListener('click',()=>{minimize(false);openChat();});
 avatar.addEventListener('click',event=>{if(suppressClick){suppressClick=false;event.preventDefault();return;}if(open)closeChat();else openChat();});
 avatar.addEventListener('contextmenu',event=>event.preventDefault());
 avatar.addEventListener('pointerdown',event=>{

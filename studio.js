@@ -1,37 +1,54 @@
+/* Language switching. English lives in the markup; Arabic lives beside it in data-ar attributes. */
 (() => {
- 'use strict';
- const storage={get(){try{return localStorage.getItem('em-language');}catch{return null;}},set(v){try{localStorage.setItem('em-language',v);}catch{}}};
- let chosen=storage.get(),lang=chosen||((navigator.language||'en').startsWith('ar')?'ar':'en');
- const initialTitle=document.title,originals=new WeakMap(),attributes=new WeakMap();
- let dictionary={},reverse=new Map(),translating=false,scheduled=false,ready=false;
- document.querySelectorAll('.language-toggle').forEach(b=>{b.disabled=true;});
- const ignore=el=>!el||!!el.closest('script,style,svg,[data-notranslate]');
- function translate(){
-  if(translating||!ready)return;translating=true;
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let node;while((node=walker.nextNode())){
-   if(ignore(node.parentElement)||!node.nodeValue.trim())continue;
-   const value=node.nodeValue,key=value.trim();
-   let original=originals.get(node);
-   if(!original||(!reverse.has(key)&&key!==original.trim())){original=reverse.get(key)||value;originals.set(node,original);}
-   const target=lang==='ar'&&dictionary[original.trim()]?original.replace(original.trim(),dictionary[original.trim()]):original;
-   if(node.nodeValue!==target)node.nodeValue=target;
+  'use strict';
+  const root = document.documentElement;
+  const storage = {
+    get() { try { return localStorage.getItem('em-language'); } catch { return null; } },
+    set(value) { try { localStorage.setItem('em-language', value); } catch { /* private mode */ } }
+  };
+  const attributes = { arLabel: 'aria-label', arAlt: 'alt', arContent: 'content' };
+  const english = new WeakMap();
+
+  function apply(language) {
+    const ar = language === 'ar';
+    document.querySelectorAll('[data-ar]').forEach(element => {
+      if (!english.has(element)) english.set(element, element.textContent);
+      element.textContent = ar ? element.dataset.ar : english.get(element);
+    });
+    for (const [key, attribute] of Object.entries(attributes)) {
+      const name = 'data-' + key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+      document.querySelectorAll('[' + name + ']').forEach(element => {
+        const saved = 'en' + key;
+        if (!(saved in element.dataset)) element.dataset[saved] = element.getAttribute(attribute) || '';
+        element.setAttribute(attribute, ar ? element.dataset[key] : element.dataset[saved]);
+      });
+    }
+    document.querySelectorAll('.language-toggle').forEach(button => {
+      button.textContent = ar ? 'English' : 'العربية';
+      button.lang = ar ? 'en' : 'ar';
+      button.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
+    });
+    root.lang = language;
+    root.dir = ar ? 'rtl' : 'ltr';
+    root.classList.remove('lang-pending');
+    document.dispatchEvent(new CustomEvent('em:language', { detail: language }));
   }
-  document.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(el=>{
-   if(ignore(el)||el.classList.contains('language-toggle'))return;
-   let source=attributes.get(el);if(!source){source={};for(const attr of ['placeholder','aria-label','title','alt'])if(el.hasAttribute(attr))source[attr]=el.getAttribute(attr);attributes.set(el,source);}
-   for(const[attr,value]of Object.entries(source)){const target=lang==='ar'?(dictionary[value]||value):value;if(el.getAttribute(attr)!==target)el.setAttribute(attr,target);}
-  });
-  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-  document.title=lang==='ar'?(dictionary[initialTitle]||initialTitle):initialTitle;
-  document.querySelectorAll('.language-toggle').forEach(b=>{const label=lang==='ar'?'EN':'العربية';if(b.textContent!==label)b.textContent=label;b.setAttribute('aria-label',lang==='ar'?'Switch to English':'التبديل إلى العربية');});
-  translating=false;
- }
- document.querySelectorAll('.language-toggle').forEach(b=>b.addEventListener('click',()=>{chosen=lang==='ar'?'en':'ar';lang=chosen;storage.set(lang);translate();}));
- Promise.all([fetch('/translations.json?v=3').then(r=>{if(!r.ok)throw Error();return r.json();}),chosen?Promise.resolve(null):fetch('/api/studio-locale',{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,geo])=>{ready=true;document.querySelectorAll('.language-toggle').forEach(b=>{b.disabled=false;});dictionary=data;reverse=new Map(Object.entries(data).map(([a,b])=>[b,a]));if(!chosen&&['en','ar'].includes(geo?.language))lang=geo.language;translate();}).catch(()=>{ready=true;lang='en';translate();});
- new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;translate();});}}).observe(document.body,{childList:true,characterData:true,subtree:true});
- if(document.body.classList.contains('service-page')){
-  const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.mobile-navigation');
-  menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.hidden=!open;document.body.classList.toggle('menu-is-open',open);});
- }
+
+  document.querySelectorAll('.language-toggle').forEach(button => button.addEventListener('click', () => {
+    const next = root.lang === 'ar' ? 'en' : 'ar';
+    storage.set(next);
+    apply(next);
+  }));
+
+  if (root.lang === 'ar') apply('ar');
+  if (!storage.get()) {
+    fetch('/api/studio-locale', { signal: AbortSignal.timeout(3000) })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        const language = result?.language;
+        // Never switch under a visitor who has already started reading or chosen a language.
+        if (['en', 'ar'].includes(language) && language !== root.lang && !storage.get() && scrollY < 40 && !document.querySelector('dialog[open]')) apply(language);
+      })
+      .catch(() => {});
+  }
 })();

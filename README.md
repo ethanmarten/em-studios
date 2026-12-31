@@ -14,16 +14,12 @@ The production build is the self-contained static directory dist/. Existing host
 
 ## Experience
 
-- The supplied blue EM identity in the navigation and footer, with its entrance animation preserved. The full-width capsule contracts into a compact navigation bar after scrolling, including a responsive mobile version.
-- The original brushed-titanium loop sculpture is restored in the hero, with pointer parallax, staggered typography, and a navy-to-blue-to-ivory transition.
-- Three scroll-controlled project scenes on larger screens. Normal scrolling is preserved, and the numbered controls navigate through the same scenes.
-- Project scenes retain their large background artwork and concept buttons, without floating video overlays. The following project gallery transitions from navy to white, continuing into the partnerships section.
-- A continuously left-moving project gallery with fading edges, gentle card depth, seamless repetition, pause/resume, and previous/next controls. It pauses on hover or keyboard focus and stops outside the viewport. A small adaptive cursor is retained.
-- A continuous circular contact gallery with ten clickable previews, including three new original studies. It completes a gentle revolution in 160 seconds without pointer movement or scrolling. A pause/resume control and keyboard-focus pause support exploration; offscreen, hidden-tab, and reduced-motion states stop animation.
-- A founder section below the footer’s opening divider introduces Ehab M. Alhayek and links to the personal profile at `/ehabalhayek/`.
-- Clickable collaboration profiles with individual summaries. Mobile selection brings the summary into view.
-- Native project and inquiry dialogs, keyboard focus return, Escape/backdrop dismissal, labeled fields, and reduced-motion behavior.
-- Static content and images remain readable without JavaScript. Native service disclosures and direct contact links remain available.
+- White canvas, near-black type and one cobalt accent. Archivo (Latin) and IBM Plex Sans Arabic are self-hosted in `assets/fonts/`.
+- The H1 carries the primary keyword: "Web development and management" / "برمجة المواقع وإدارتها".
+- Hero stage with four selectable designs. It widens to the screen edges while scrolling.
+- Published websites open in a new tab. Every project also has a details dialog with a shareable URL (`/#project-forma`); the browser Back button closes it.
+- Design gallery with category filters, a service list with image previews, a four-step process, founder section, questions, and one inquiry dialog available from every page.
+- Everything is readable without JavaScript, and all effects respect `prefers-reduced-motion`.
 
 ## Content
 
@@ -53,20 +49,17 @@ The corresponding motion MP4 assets are six-second H.264 loops made from these o
 
 ## Editing
 
-index.html contains the structure and main copy. styles.css contains layout, responsive rules, and motion styling. app.js contains project/profile data and interaction behavior. server.mjs is the local preview server, and build.mjs prepares the static deployment.
-
-The supplied identity is preserved in assets/em-identity.webp. Inline SVG viewports use the actual logo and wordmark from that board. assets/em-monogram.svg remains available as a scalable faceted version in the same geometry and palette; the hero uses assets/em-bridge.webp. There are no external JavaScript packages, trackers, remote fonts, or runtime API keys.
-
+`index.html` and `services/*/index.html` contain structure and copy. Arabic text sits beside the English in the same element: `data-ar` for text, `data-ar-label` for `aria-label`, `data-ar-alt` for `alt`, `data-ar-content` for meta content. Project details live in the `projects` object in `app.js` as `[English, Arabic]` pairs. `studio.js` switches the language. Raise the `?v=` number on `styles.css`, `app.js` and `studio.js` in all pages after changing them.
 
 ## Interactive project brief builder
 
-`/tools/project-brief/` is a free, bilingual (English/Arabic) browser-based project brief builder. Visitors can describe a project, choose capabilities, set timing and an optional budget range, then generate a structured brief to copy, download as text, or share by email. The tool performs generation entirely in the visitor's browser; it does not transmit or persist form answers. Its `WebApplication` structured data and sitemap entry describe the actual utility, not a mockup or a claim of paid product traction. The homepage links directly to the tool. The production build copies `tools/` into `dist/tools/`.
+`/tools/project-brief/` is a free, bilingual (English/Arabic) browser-based project brief builder. Visitors can describe a project, choose capabilities, set timing and an optional budget range, then generate a structured brief to copy, download as text, or share by email. The tool performs generation entirely in the visitor's browser; it does not transmit or persist form answers. Its `WebApplication` structured data and sitemap entry describe the actual utility, not a mockup or a claim of paid product traction. The gateway does not route `/tools/` yet, so the tool returns 404 on emstudios.tech and the homepage does not link to it. The production build copies `tools/` into `dist/tools/`.
 
 ## Studio services, languages, and live portfolio
 
 The homepage leads with direct development, design, and automation services. The three service pages under `/services/` describe deliverables and process. Live portfolio screenshots link to the three supplied public projects; no payment backend, commercial metrics, or client endorsement is implied. Concept work remains separate. Client feedback is held until genuine quotes and publication consent are supplied.
 
-`studio.js` applies the English/Arabic dictionary in `translations.json`. Manual language selection persists locally and overrides IP-based defaults. `/api/studio-locale` uses Vercel country headers without retaining the visitor’s IP; browser language is the fallback. On the main domain this endpoint is served by the portfolio gateway server, before the personal app. The gateway also forwards `/services/*`, `/studio.js`, and `/translations.json` to the company deployment.
+`studio.js` applies the Arabic copy stored in the markup. Manual language selection persists locally and overrides IP-based defaults. `/api/studio-locale` uses Vercel country headers without retaining the visitor’s IP; browser language is the fallback. On the main domain this endpoint is served by the portfolio gateway server, before the personal app. The gateway also forwards `/services/*`, `/studio.js`, and `/translations.json` to the company deployment.
 
 ## Inquiry API on Render
 
@@ -77,11 +70,11 @@ The recipient is fixed to `contact@emstudios.tech`. Set `RESEND_API_KEY` in the 
 Run `npm test` for API validation, fixed-recipient, provider-failure, and retry checks. Render Free can sleep on idle; the form allows up to 90 seconds and never reports an unconfirmed send as success.
 
 
-## Inquiry confirmation and review preview
+## Inquiry confirmation
 
 Successful provider acceptance closes the inquiry dialog and opens a dismissible, branded notification at the top of the page. It announces the success in the current language. Failed requests retain their form content and show an error; they never trigger the success notification.
 
-The feedback carousel uses original illustrative text with prominent sample labels on every card and a section disclosure. Its five-star examples are design placeholders, not verified client ratings or an aggregate score. Replace them only with genuine approved feedback. The continuous loop pauses on hover, focus, or its pause button, and respects reduced motion; duplicate cards are hidden from assistive technology.
+Placeholder testimonials were removed. Add a testimonials section only with genuine, approved client feedback.
 
 
 ## Search visibility
