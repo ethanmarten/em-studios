@@ -452,8 +452,6 @@ dialog[open]::backdrop{animation:fade .25s ease}
 @media (max-width:1080px){
   .desktop-nav{display:none}
   .header-bar{grid-template-columns:1fr auto}
-  .is-scrolled .header-bar .brand{gap:12px}
-  .is-scrolled .header-bar .brand-copy{width:168px;opacity:1;transform:none}
   .menu-toggle{display:grid}
   .tiles{grid-template-columns:1fr 1fr}
   .tiles li:nth-child(even){margin-top:56px}
@@ -469,9 +467,9 @@ dialog[open]::backdrop{animation:fade .25s ease}
 }
 @media (max-width:860px){
   .header-bar,.is-scrolled .header-bar{height:62px;margin-top:12px;padding:0 8px 0 18px;gap:12px}
-  .brand,.is-scrolled .header-bar .brand{gap:10px}
-  .header-bar .brand-mark,.is-scrolled .header-bar .brand-mark{width:59px;height:27px}
-  .header-bar .brand-copy,.is-scrolled .header-bar .brand-copy{width:clamp(76px,100vw - 256px,150px);gap:6px}
+  .brand{gap:10px}
+  .header-bar .brand-mark{width:59px;height:27px}
+  .header-bar .brand-copy{width:clamp(76px,100vw - 256px,150px);gap:6px}
   .header-cta,.is-scrolled .header-cta{min-height:46px;gap:14px;padding-inline:18px 14px}
   .hero-frame{height:calc(100svh - 16px);min-height:560px;max-height:900px;border-radius:0 0 32px 32px}
   .section-head,.faq-grid,.service-hero-grid,.service-example,.project-body,.process-grid,.trio{grid-template-columns:minmax(0,1fr)}
