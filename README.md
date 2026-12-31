@@ -14,7 +14,7 @@ The production build is the self-contained static directory dist/. Existing host
 
 ## Experience
 
-- Pale grey canvas, near-black type, pill buttons and cards with cut-out corners, in a light and a dark theme. Geist (Latin) and IBM Plex Sans Arabic are self-hosted in `assets/fonts/`.
+- Pale grey canvas, near-black type, pill buttons and cards with cut-out corners, in a light and a dark theme. Geist is self-hosted in `assets/fonts/`.
 - The H1 carries the primary keyword: "Web development and management" / "برمجة المواقع وإدارتها".
 - The hero shows the studio name over the LineSpiral WebGL background (`assets/line-spiral.js`, adapted from React Bits; its licence notice is in the file). The closing section uses it too. The founder photo appears only in the Studio section. A draggable deck shows the published websites.
 - Published websites open in a new tab. Every project also has a details dialog with a shareable URL (`/#project-forma`); the browser Back button closes it.
@@ -49,17 +49,17 @@ The corresponding motion MP4 assets are six-second H.264 loops made from these o
 
 ## Editing
 
-`index.html` and `services/*/index.html` contain structure and copy. Arabic text sits beside the English in the same element: `data-ar` for text, `data-ar-label` for `aria-label`, `data-ar-alt` for `alt`, `data-ar-content` for meta content. Project details live in the `projects` object in `app.js` as `[English, Arabic]` pairs. `studio.js` switches the language. Raise the `?v=` number on `styles.css`, `app.js` and `studio.js` in all pages after changing them.
+`index.html` and `services/*/index.html` contain structure and copy. Project details live in the `projects` object in `app.js`. The site is in English only. Raise the `?v=` number on `styles.css` and `app.js` in all pages after changing them.
 
 ## Interactive project brief builder
 
-`/tools/project-brief/` is a free, bilingual (English/Arabic) browser-based project brief builder. Visitors can describe a project, choose capabilities, set timing and an optional budget range, then generate a structured brief to copy, download as text, or share by email. The tool performs generation entirely in the visitor's browser; it does not transmit or persist form answers. Its `WebApplication` structured data and sitemap entry describe the actual utility, not a mockup or a claim of paid product traction. The gateway does not route `/tools/` yet, so the tool returns 404 on emstudios.tech and the homepage does not link to it. The production build copies `tools/` into `dist/tools/`.
+`/tools/project-brief/` is a free browser-based project brief builder. Visitors can describe a project, choose capabilities, set timing and an optional budget range, then generate a structured brief to copy, download as text, or share by email. The tool performs generation entirely in the visitor's browser; it does not transmit or persist form answers. Its `WebApplication` structured data and sitemap entry describe the actual utility, not a mockup or a claim of paid product traction. The gateway does not route `/tools/` yet, so the tool returns 404 on emstudios.tech and the homepage does not link to it. The production build copies `tools/` into `dist/tools/`.
 
-## Studio services, languages, and live portfolio
+## Studio services, theme, and live portfolio
 
 The homepage leads with direct development, design, and automation services. The three service pages under `/services/` describe deliverables and process. Live portfolio screenshots link to the three supplied public projects; no payment backend, commercial metrics, or client endorsement is implied. Concept work remains separate. Client feedback is held until genuine quotes and publication consent are supplied.
 
-`studio.js` applies the Arabic copy stored in the markup. Manual language selection persists locally and overrides IP-based defaults. `/api/studio-locale` uses Vercel country headers without retaining the visitor’s IP; browser language is the fallback. On the main domain this endpoint is served by the portfolio gateway server, before the personal app. The gateway also forwards `/services/*`, `/studio.js`, and `/translations.json` to the company deployment.
+The site opens in the dark theme. The header button switches it, and the choice is kept in `localStorage` (`em-theme`). The new theme opens as a circle from the button (View Transitions API); browsers without it, and visitors who prefer reduced motion, get an instant change. The hero and closing backgrounds follow the theme.
 
 ## Inquiry API on Render
 
@@ -72,7 +72,7 @@ Run `npm test` for API validation, fixed-recipient, provider-failure, and retry 
 
 ## Inquiry confirmation
 
-Successful provider acceptance closes the inquiry dialog and opens a dismissible, branded notification at the top of the page. It announces the success in the current language. Failed requests retain their form content and show an error; they never trigger the success notification.
+Successful provider acceptance closes the inquiry dialog and opens a dismissible, branded notification at the top of the page. It announces the success. Failed requests retain their form content and show an error; they never trigger the success notification.
 
 Placeholder testimonials were removed. Add a testimonials section only with genuine, approved client feedback.
 

@@ -792,6 +792,13 @@ function mount(container, s) {
       wake();
     };
 
+    // Drawn at once, so the theme transition captures the new colours.
+    const onTheme = event => {
+      s.lightMode = !event.detail;
+      render();
+      wake();
+    };
+
     const onVisibility = () => {
       last = 0;
       wake();
@@ -820,6 +827,7 @@ function mount(container, s) {
     window.addEventListener('pointerdown', onPointerDown);
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('em:theme', onTheme);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
     resize();
@@ -834,6 +842,7 @@ function mount(container, s) {
       window.removeEventListener('pointerdown', onPointerDown);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('em:theme', onTheme);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
     };
@@ -866,10 +875,12 @@ const SETTINGS = {
   opacity: 1,
   intro: true,
   mouseStrength: 1,
-  lightMode: false,
+  lightMode: document.documentElement.dataset.theme !== 'dark',
   paused: false,
   dpr: matchMedia('(max-width: 860px)').matches ? 1.5 : 2
 };
+
+document.addEventListener('em:theme', event => { SETTINGS.lightMode = !event.detail; });
 
 // Each spiral starts when it is about to enter the screen.
 const starter = new IntersectionObserver(entries => entries.forEach(entry => {

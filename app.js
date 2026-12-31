@@ -6,8 +6,6 @@
   const clamp = value => Math.min(1, Math.max(0, value));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
-  const isArabic = () => root.lang === 'ar';
-  const pick = pair => pair[isArabic() ? 1 : 0];
 
   $('#year').textContent = String(new Date().getFullYear());
 
@@ -43,15 +41,28 @@
     else delete root.dataset.theme;
     themeToggle.setAttribute('aria-pressed', String(dark));
     $('meta[name="theme-color"]').content = dark ? '#0b0c10' : '#f6f7f8';
+    document.dispatchEvent(new CustomEvent('em:theme', { detail: dark }));
   }
   applyTheme(root.dataset.theme === 'dark');
   themeToggle.addEventListener('click', () => {
     const dark = root.dataset.theme !== 'dark';
     try { localStorage.setItem('em-theme', dark ? 'dark' : 'light'); } catch { /* private mode */ }
-    applyTheme(dark);
+    if (!document.startViewTransition || reducedMotion.matches) return applyTheme(dark);
+    // The new theme opens as a circle from the button until it covers the farthest corner.
+    const box = themeToggle.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('theme-changing');
+    const transition = document.startViewTransition(() => applyTheme(dark));
+    transition.ready.then(() => root.animate(
+      { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+      { duration: 750, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' }
+    )).catch(() => {});
+    transition.finished.finally(() => root.classList.remove('theme-changing'));
   });
 
-  /* Statement: words come into focus with the scroll. Split again after a language change. */
+  /* Statement: words come into focus with the scroll. */
   const statement = $('.statement');
   let words = [];
   function splitStatement() {
@@ -68,7 +79,6 @@
     words = $$('.word, .pill', statement);
   }
   splitStatement();
-  document.addEventListener('em:language', () => { splitStatement(); schedule(); });
 
   /* Process: four steps driven by the scroll position */
   const process = $('.focus-process');
@@ -96,12 +106,10 @@
     scrollTo({ top: process.offsetTop + range * ((index + 0.5) / steps.length), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   }));
 
-  const heroFrame = $('.hero-frame');
   let queued = false;
   function paint() {
     queued = false;
-    header.classList.toggle('is-scrolled', scrollY > 24);
-    header.classList.toggle('over-dark', !!heroFrame && mobileNav.hidden && heroFrame.getBoundingClientRect().bottom > 60);
+    header.classList.toggle('is-scrolled', scrollY > (header.classList.contains('is-scrolled') ? 32 : 110));
     if (words.length && !reducedMotion.matches) {
       const box = statement.getBoundingClientRect();
       if (box.top < innerHeight && box.bottom > -200) {
@@ -203,7 +211,7 @@
       const x = event.clientX - start;
       start = null;
       deck.classList.remove('is-dragging');
-      if (event.type === 'pointerup' && Math.abs(x) > 70) move((x < 0 ? 1 : -1) * (root.dir === 'rtl' ? -1 : 1));
+      if (event.type === 'pointerup' && Math.abs(x) > 70) move(x < 0 ? 1 : -1);
       else {
         layout();
         if (event.type === 'pointerup' && Math.abs(x) < 6) $('#deck-details').click();
@@ -220,7 +228,7 @@
     const previous = $('#rail-prev');
     const next = $('#rail-next');
     const update = () => {
-      const position = Math.abs(rail.scrollLeft);
+      const position = rail.scrollLeft;
       const end = rail.scrollWidth - rail.clientWidth;
       previous.disabled = position < 4;
       next.disabled = position > end - 4;
@@ -229,13 +237,12 @@
     const slide = direction => {
       const card = $('li:not([hidden])', rail);
       const count = Math.max(1, Math.floor(rail.clientWidth / card.offsetWidth));
-      rail.scrollBy({ left: direction * count * (card.offsetWidth + 12) * (root.dir === 'rtl' ? -1 : 1), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      rail.scrollBy({ left: direction * count * (card.offsetWidth + 12), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     };
     previous.addEventListener('click', () => slide(-1));
     next.addEventListener('click', () => slide(1));
     rail.addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update, { passive: true });
-    document.addEventListener('em:language', () => { rail.scrollLeft = 0; update(); });
     $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
       const filter = button.dataset.filter;
       $$('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
@@ -243,40 +250,40 @@
       rail.scrollLeft = 0;
       update();
       const count = $$('li:not([hidden])', rail).length;
-      $('#filter-status').textContent = isArabic() ? 'عدد التصاميم المعروضة: ' + count : 'Designs shown: ' + count;
+      $('#filter-status').textContent = 'Designs shown: ' + count;
     }));
     update();
   }
 
-  /* Projects: [English, Arabic] */
-  const conceptFacts = (scope, medium) => [[['Scope', 'نطاق التصميم'], scope], [['Designed for', 'مصمَّم لـ'], medium], [['Status', 'الحالة'], ['Studio concept, available to adapt', 'تصميم أولي من الاستوديو، قابل للتكييف']]];
-  const studyFacts = scope => [[['Scope', 'نطاق التصميم'], scope], [['Status', 'الحالة'], ['Independent visual study, not client work', 'دراسة بصرية مستقلة، وليست عملًا لعميل']]];
+  /* Projects */
+  const conceptFacts = (scope, medium) => [['Scope', scope], ['Designed for', medium], ['Status', 'Studio concept, available to adapt']];
+  const studyFacts = scope => [['Scope', scope], ['Status', 'Independent visual study, not client work']];
   const projects = {
     vertex: {
-      title: 'Vertex Estates', image: 'live-vertex', url: 'https://vertex-elite.lovable.app/', type: ['Real estate website', 'موقع عقاري'],
-      text: ['A property website where listings, architectural details and prices sit together, so a visitor can go from browsing to an inquiry without searching for information.', 'موقع عقاري يجمع العروض والتفاصيل المعمارية والأسعار في مكان واحد، فينتقل الزائر من التصفح إلى الاستفسار دون أن يبحث عن المعلومة.'],
-      facts: [[['The need', 'المطلوب'], ['Help visitors compare luxury properties and ask about one.', 'مساعدة الزائر على مقارنة العقارات الفاخرة والاستفسار عنها.']], [['Our work', 'عملنا'], ['Website design, responsive layout and development', 'تصميم الموقع وتجاوبه مع الشاشات وبرمجته']], [['Built with', 'أدوات البناء'], ['Lovable, responsive web interface', 'Lovable وواجهة ويب متجاوبة']]]
+      title: 'Vertex Estates', image: 'live-vertex', url: 'https://vertex-elite.lovable.app/', type: 'Real estate website',
+      text: 'A property website where listings, architectural details and prices sit together, so a visitor can go from browsing to an inquiry without searching for information.',
+      facts: [['The need', 'Help visitors compare luxury properties and ask about one.'], ['Our work', 'Website design, responsive layout and development'], ['Built with', 'Lovable, responsive web interface']]
     },
     chronos: {
-      title: 'Chronos Elite', image: 'live-chronos', url: 'https://chronos-elite.lovable.app/', type: ['Watch store', 'متجر ساعات'],
-      text: ['A storefront for a premium watch collection. Curated groups, visible prices and simple selection controls keep the visitor focused on the pieces.', 'واجهة متجر لمجموعة ساعات فاخرة. المجموعات المنتقاة والأسعار الظاهرة وأدوات الاختيار البسيطة تُبقي تركيز الزائر على القطع.'],
-      facts: [[['The need', 'المطلوب'], ['Let visitors explore and compare watches comfortably.', 'أن يستكشف الزائر الساعات ويقارنها براحة.']], [['Our work', 'عملنا'], ['Storefront design and development', 'تصميم واجهة المتجر وبرمجتها']], [['Built with', 'أدوات البناء'], ['Lovable, responsive storefront interface', 'Lovable وواجهة متجر متجاوبة']]]
+      title: 'Chronos Elite', image: 'live-chronos', url: 'https://chronos-elite.lovable.app/', type: 'Watch store',
+      text: 'A storefront for a premium watch collection. Curated groups, visible prices and simple selection controls keep the visitor focused on the pieces.',
+      facts: [['The need', 'Let visitors explore and compare watches comfortably.'], ['Our work', 'Storefront design and development'], ['Built with', 'Lovable, responsive storefront interface']]
     },
     elegance: {
-      title: 'Effortless Elegance', image: 'live-elegance-ring', url: 'https://effortless-elegance-original.vercel.app/', type: ['3D jewelry studio', 'استوديو مجوهرات ثلاثي الأبعاد'],
-      text: ['A short film that follows the scroll leads into a 3D ring studio. Clients save a design, request the piece or plan a proposal.', 'فيلم قصير يتحرك مع التمرير ويقود إلى استوديو خواتم ثلاثي الأبعاد. يحفظ العميل تصميمه أو يطلب القطعة أو يخطط لعرض الزواج.'],
-      facts: [[['The need', 'المطلوب'], ['Let clients explore a ring before speaking with a jeweler.', 'أن يستكشف العميل الخاتم قبل التحدث مع الصائغ.']], [['Our work', 'عملنا'], ['Interaction design, 3D configuration and order management', 'تصميم التفاعل والتخصيص ثلاثي الأبعاد وإدارة الطلبات']], [['Built with', 'أدوات البناء'], ['Three.js, Vercel, Vercel Blob', 'Three.js وVercel وVercel Blob']]]
+      title: 'Effortless Elegance', image: 'live-elegance-ring', url: 'https://effortless-elegance-original.vercel.app/', type: '3D jewelry studio',
+      text: 'A short film that follows the scroll leads into a 3D ring studio. Clients save a design, request the piece or plan a proposal.',
+      facts: [['The need', 'Let clients explore a ring before speaking with a jeweler.'], ['Our work', 'Interaction design, 3D configuration and order management'], ['Built with', 'Three.js, Vercel, Vercel Blob']]
     },
-    forma: { title: 'Forma', image: 'forma-commerce', type: ['Online store', 'متجر إلكتروني'], text: ['A fashion store with generous space, strong contrast and a short path from discovering a piece to its product page.', 'متجر أزياء بمساحات واسعة وتباين قوي، وطريق قصير من اكتشاف القطعة إلى صفحة المنتج.'], facts: conceptFacts(['Art direction, brand, online store', 'الإخراج الفني والهوية والمتجر الإلكتروني'], ['Desktop and tablet', 'الحاسوب والجهاز اللوحي']) },
-    planora: { title: 'Planora', image: 'planora-mobile', type: ['Planning app', 'تطبيق تنظيم وقت'], text: ['A planning app with a clear weekly calendar, a daily view and a focus timer, designed to make a busy day easier to manage.', 'تطبيق لتنظيم الوقت بتقويم أسبوعي واضح وعرض يومي ومؤقّت للتركيز، صُمّم ليسهّل إدارة اليوم المزدحم.'], facts: conceptFacts(['Product thinking, mobile design, UI/UX', 'فكرة المنتج وتصميم التطبيق وواجهاته'], ['Mobile', 'الهاتف']) },
-    meridian: { title: 'Meridian', image: 'meridian-platform', type: ['Logistics platform', 'منصة شحن وخدمات لوجستية'], text: ['A platform for international shipping. Shipment tracking, a route map and the most used services are visible from the first screen.', 'منصة للشحن الدولي. تتبّع الشحنات وخريطة المسارات والخدمات الأكثر استخدامًا ظاهرة من الشاشة الأولى.'], facts: conceptFacts(['Product direction, platform design, UI/UX', 'توجيه المنتج وتصميم المنصة وواجهاتها'], ['Desktop and tablet', 'الحاسوب والجهاز اللوحي']) },
-    serein: { title: 'Serein', image: 'serein-hospitality', type: ['Hotel website', 'موقع فندقي'], text: ['A website for a coastal hotel. Warm photography leads the page, and the booking bar stays close at hand on desktop and phone.', 'موقع لفندق ساحلي. تتقدّم الصور الدافئة الصفحة، ويبقى شريط الحجز قريبًا على الحاسوب والهاتف.'], facts: conceptFacts(['Hospitality website, responsive design', 'موقع ضيافة وتصميم متجاوب'], ['Desktop and mobile', 'الحاسوب والهاتف']) },
-    atlas: { title: 'Atlas', image: 'atlas-platform', type: ['Finance dashboard', 'لوحة بيانات مالية'], text: ['A dashboard that gathers portfolio value, allocation and performance on one screen, in a light and a dark version.', 'لوحة تجمع قيمة المحفظة وتوزيعها وأداءها في شاشة واحدة، بنسختين فاتحة وداكنة.'], facts: conceptFacts(['Product direction, dashboard, UI/UX', 'توجيه المنتج ولوحة البيانات وواجهاتها'], ['Desktop', 'الحاسوب']) },
-    aurea: { title: 'Aurea', image: 'aurea-studio', type: ['Architecture website', 'موقع مكتب معماري'], text: ['A website for an architecture office. Large photographs, calm type and a simple project index let the buildings speak.', 'موقع لمكتب معماري. صور كبيرة وخطوط هادئة وفهرس بسيط للمشاريع تترك المباني تتحدث.'], facts: conceptFacts(['Art direction, web design, visual identity', 'الإخراج الفني وتصميم الموقع والهوية البصرية'], ['Desktop', 'الحاسوب']) },
-    solana: { title: 'SolanaTap', image: 'solana-hd', type: ['Payments app study', 'دراسة لتطبيق مدفوعات'], text: ['A study of a mobile wallet screen that puts the balance and one main action first.', 'دراسة لشاشة محفظة على الهاتف تضع الرصيد وإجراءً رئيسيًا واحدًا في المقدمة.'], facts: studyFacts(['Mobile direction, interface design', 'توجيه التطبيق وتصميم الواجهة']) },
-    quantum: { title: 'QuantumYield', image: 'quantum-hd', type: ['Finance website study', 'دراسة لموقع مالي'], text: ['A study of a finance homepage in deep blue, built around a single chart and a single message.', 'دراسة لصفحة رئيسية مالية بالأزرق الداكن، مبنية حول رسم بياني واحد ورسالة واحدة.'], facts: studyFacts(['Web direction, visual design', 'توجيه الموقع والتصميم البصري']) },
-    cryptomus: { title: 'Cryptomus', image: 'cryptomus-hd', type: ['Visual study', 'دراسة بصرية'], text: ['An art direction study that combines polished metal forms with a dark blue digital setting.', 'دراسة في الإخراج الفني تجمع أشكالًا معدنية مصقولة مع بيئة رقمية زرقاء داكنة.'], facts: studyFacts(['Art direction, 3D visual', 'الإخراج الفني وتصميم ثلاثي الأبعاد']) },
-    x2664: { title: 'x2664', image: 'x2664-hd', type: ['Brand study', 'دراسة هوية'], text: ['A brand study built on teal light and translucent screens for a trading environment.', 'دراسة هوية تعتمد على الإضاءة الفيروزية والشاشات شبه الشفافة لبيئة تداول.'], facts: studyFacts(['Brand direction, visual identity', 'توجيه العلامة والهوية البصرية']) }
+    forma: { title: 'Forma', image: 'forma-commerce', type: 'Online store', text: 'A fashion store with generous space, strong contrast and a short path from discovering a piece to its product page.', facts: conceptFacts('Art direction, brand, online store', 'Desktop and tablet') },
+    planora: { title: 'Planora', image: 'planora-mobile', type: 'Planning app', text: 'A planning app with a clear weekly calendar, a daily view and a focus timer, designed to make a busy day easier to manage.', facts: conceptFacts('Product thinking, mobile design, UI/UX', 'Mobile') },
+    meridian: { title: 'Meridian', image: 'meridian-platform', type: 'Logistics platform', text: 'A platform for international shipping. Shipment tracking, a route map and the most used services are visible from the first screen.', facts: conceptFacts('Product direction, platform design, UI/UX', 'Desktop and tablet') },
+    serein: { title: 'Serein', image: 'serein-hospitality', type: 'Hotel website', text: 'A website for a coastal hotel. Warm photography leads the page, and the booking bar stays close at hand on desktop and phone.', facts: conceptFacts('Hospitality website, responsive design', 'Desktop and mobile') },
+    atlas: { title: 'Atlas', image: 'atlas-platform', type: 'Finance dashboard', text: 'A dashboard that gathers portfolio value, allocation and performance on one screen, in a light and a dark version.', facts: conceptFacts('Product direction, dashboard, UI/UX', 'Desktop') },
+    aurea: { title: 'Aurea', image: 'aurea-studio', type: 'Architecture website', text: 'A website for an architecture office. Large photographs, calm type and a simple project index let the buildings speak.', facts: conceptFacts('Art direction, web design, visual identity', 'Desktop') },
+    solana: { title: 'SolanaTap', image: 'solana-hd', type: 'Payments app study', text: 'A study of a mobile wallet screen that puts the balance and one main action first.', facts: studyFacts('Mobile direction, interface design') },
+    quantum: { title: 'QuantumYield', image: 'quantum-hd', type: 'Finance website study', text: 'A study of a finance homepage in deep blue, built around a single chart and a single message.', facts: studyFacts('Web direction, visual design') },
+    cryptomus: { title: 'Cryptomus', image: 'cryptomus-hd', type: 'Visual study', text: 'An art direction study that combines polished metal forms with a dark blue digital setting.', facts: studyFacts('Art direction, 3D visual') },
+    x2664: { title: 'x2664', image: 'x2664-hd', type: 'Brand study', text: 'A brand study built on teal light and translucent screens for a trading environment.', facts: studyFacts('Brand direction, visual identity') }
   };
 
   /* Dialogs */
@@ -312,8 +319,8 @@
     const project = projects[key];
     currentProject = key;
     $('#project-title').textContent = project.title;
-    $('#project-type').textContent = pick(project.type);
-    $('#project-description').textContent = pick(project.text);
+    $('#project-type').textContent = project.type;
+    $('#project-description').textContent = project.text;
     const image = $('#project-image');
     image.src = '/assets/' + project.image + '.webp';
     image.alt = project.title;
@@ -326,8 +333,8 @@
       const row = document.createElement('div');
       const term = document.createElement('dt');
       const detail = document.createElement('dd');
-      term.textContent = pick(label);
-      detail.textContent = pick(value);
+      term.textContent = label;
+      detail.textContent = value;
       row.append(term, detail);
       return row;
     }));
@@ -382,10 +389,9 @@
       const trigger = lastTrigger;
       if (pushedProject) pushedProject = false;
       cleanUrl();
-      openInquiry(trigger, '', isArabic() ? 'أريد عملًا مشابهًا لـ ' + project.title + '.\n' : 'I would like something similar to ' + project.title + '.\n');
+      openInquiry(trigger, '', 'I would like something similar to ' + project.title + '.\n');
       projectDialog.close();
     });
-    document.addEventListener('em:language', () => { if (currentProject) renderProject(currentProject); });
     if (keyFromHash()) { renderProject(keyFromHash()); openDialog(projectDialog); }
   }
 
@@ -413,13 +419,13 @@
     const value = field.value.trim();
     let message = '';
     if (!value) {
-      message = pick({
-        name: ['Enter your name.', 'أدخل اسمك.'],
-        email: ['Enter an email address we can reply to.', 'أدخل بريدًا إلكترونيًا نرد عليه.'],
-        message: ['Describe what you want to build or improve.', 'اكتب ما تريد بناءه أو تحسينه.']
-      }[field.name]);
+      message = {
+        name: 'Enter your name.',
+        email: 'Enter an email address we can reply to.',
+        message: 'Describe what you want to build or improve.'
+      }[field.name];
     } else if (field.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      message = pick(['Enter a valid email, such as name@example.com.', 'أدخل بريدًا صحيحًا، مثل name@example.com.']);
+      message = 'Enter a valid email, such as name@example.com.';
     }
     $('#e-' + field.name).textContent = message;
     if (message) field.setAttribute('aria-invalid', 'true');
@@ -430,10 +436,6 @@
   fields.forEach(field => {
     field.addEventListener('blur', () => { if (field.value.trim()) validate(field); });
     field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) validate(field); });
-  });
-  document.addEventListener('em:language', () => {
-    status.textContent = '';
-    fields.forEach(field => { if (field.hasAttribute('aria-invalid')) validate(field); });
   });
 
   const notification = $('#inquiry-notification');
@@ -454,7 +456,7 @@
     if (pendingInquiry?.fingerprint !== fingerprint) pendingInquiry = { fingerprint, id: crypto.randomUUID() };
     button.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    status.textContent = pick(['Sending your request. This can take up to a minute.', 'جارٍ إرسال طلبك. قد يستغرق ذلك دقيقة.']);
+    status.textContent = 'Sending your request. This can take up to a minute.';
     try {
       const response = await fetch('https://em-studios-inquiries.onrender.com/inquiries', {
         method: 'POST',
@@ -468,15 +470,15 @@
       form.reset();
       pendingInquiry = null;
       inquiryDialog.close();
-      $('#inquiry-notification-message').textContent = pick(['Your request was sent. We will reply to your email.', 'أُرسل طلبك. سنرد على بريدك الإلكتروني.']);
+      $('#inquiry-notification-message').textContent = 'Your request was sent. We will reply to your email.';
       notification.hidden = false;
     } catch (error) {
       const messages = {
-        configuration: ['Sending is unavailable right now. Your text is still here. You can email contact@emstudios.tech directly.', 'الإرسال غير متاح الآن. نصّك محفوظ هنا، ويمكنك مراسلتنا مباشرة على contact@emstudios.tech'],
-        limit: ['Too many attempts. Wait 15 minutes, or email contact@emstudios.tech. Your text is still here.', 'محاولات كثيرة. انتظر 15 دقيقة أو راسلنا على contact@emstudios.tech. نصّك محفوظ هنا.'],
-        delivery: ['We could not confirm that your request was sent. Your text is still here. Try again, or email contact@emstudios.tech.', 'لم نتمكن من تأكيد الإرسال. نصّك محفوظ هنا. حاول مجددًا أو راسلنا على contact@emstudios.tech']
+        configuration: 'Sending is unavailable right now. Your text is still here. You can email contact@emstudios.tech directly.',
+        limit: 'Too many attempts. Wait 15 minutes, or email contact@emstudios.tech. Your text is still here.',
+        delivery: 'We could not confirm that your request was sent. Your text is still here. Try again, or email contact@emstudios.tech.'
       };
-      status.textContent = pick(messages[error.message] || messages.delivery);
+      status.textContent = messages[error.message] || messages.delivery;
     } finally {
       button.disabled = false;
       form.removeAttribute('aria-busy');
