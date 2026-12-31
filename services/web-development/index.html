@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f7f8">
 <title data-ar="برمجة المواقع | EM Studios">Web development | EM Studios</title>
 <meta name="description" content="A responsive website or web application, built around how your business works and connected to the tools you already use." data-ar-content="موقع أو نظام ويب يعمل على كل الأجهزة، نبنيه حول طريقة عملك ونربطه بالأدوات التي تستخدمها.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -23,11 +23,11 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/em-studios-icon.png">
 <link rel="apple-touch-icon" href="/assets/em-studios-icon.png">
-<script>(function(d,l){try{l=localStorage.getItem('em-language')}catch(e){}l=l||((navigator.language||'').slice(0,2)==='ar'?'ar':'en');d.classList.add('js');if(l==='ar'){d.lang='ar';d.dir='rtl';d.classList.add('lang-pending');setTimeout(function(){d.classList.remove('lang-pending')},2500)}})(document.documentElement)</script>
-<link rel="preload" href="/assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=20">
-<script src="/studio.js?v=20" defer></script>
-<script src="/app.js?v=20" defer></script>
+<script>(function(d,l){try{l=localStorage.getItem('em-language')}catch(e){}l=l||((navigator.language||'').slice(0,2)==='ar'?'ar':'en');d.classList.add('js');try{if(localStorage.getItem('em-theme')==='dark')d.dataset.theme='dark'}catch(e){}if(l==='ar'){d.lang='ar';d.dir='rtl';d.classList.add('lang-pending');setTimeout(function(){d.classList.remove('lang-pending')},2500)}})(document.documentElement)</script>
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=21">
+<script src="/studio.js?v=21" defer></script>
+<script src="/app.js?v=21" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Web development","url":"https://emstudios.tech/services/web-development/","provider":{"@id":"https://emstudios.tech/#organization"},"description":"A responsive website or web application, built around how your business works and connected to the tools you already use."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EM Studios","item":"https://emstudios.tech/"},{"@type":"ListItem","position":2,"name":"Web development","item":"https://emstudios.tech/services/web-development/"}]}]}</script>
 </head>
 <body>
@@ -38,16 +38,20 @@
 <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </defs></svg>
 <a class="skip" href="#main" data-ar="انتقل إلى المحتوى">Skip to content</a>
 <header class="site-header" id="top">
+<div class="header-blur" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="container header-row">
-<a class="brand" href="/#home" aria-label="EM Studios home" data-ar-label="الصفحة الرئيسية لـ EM Studios"><svg class="brand-mark" aria-hidden="true"><use href="#em-mark"/></svg><span aria-hidden="true">Studios</span></a>
+<a class="brand" href="/#home" aria-label="EM Studios home" data-ar-label="الصفحة الرئيسية لـ EM Studios"><svg class="brand-mark" aria-hidden="true"><use href="#em-mark"/></svg></a>
 <nav class="desktop-nav" aria-label="Main navigation" data-ar-label="التنقل الرئيسي"><a href="/#live-work" data-ar="أعمالنا">Work</a><a href="/#designs" data-ar="التصاميم">Designs</a><a href="/#expertise" data-ar="الخدمات">Services</a><a href="/#process" data-ar="طريقة العمل">How we work</a><a href="/#studio" data-ar="الاستوديو">Studio</a></nav>
 <div class="header-actions">
+<button type="button" class="theme-toggle" aria-pressed="false" aria-label="Dark mode" data-ar-label="الوضع الداكن"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
 <button type="button" class="language-toggle" lang="ar" aria-label="التبديل إلى العربية">العربية</button>
-<button class="button button-small contact-trigger" type="button" data-ar="ابدأ مشروعك">Start a project</button>
+<button class="button button-light button-small contact-trigger header-cta" type="button" data-ar="ابدأ مشروعك">Start a project</button>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Menu" data-ar-label="القائمة"><span></span><span></span></button>
 </div>
 </div>
@@ -63,12 +67,19 @@
 <section class="section"><div class="container"><div class="section-head"><h2 data-ar="كيف يسير المشروع">How the project runs</h2></div><ol class="steps"><li class="reveal"><span class="step-dot" aria-hidden="true"></span><h3 data-ar="التخطيط">Plan</h3><p data-ar="نتفق على الجمهور والنطاق والمراحل ومعايير النجاح.">We agree on the audience, scope, milestones and how success is measured.</p></li><li class="reveal"><span class="step-dot" aria-hidden="true"></span><h3 data-ar="التصميم">Design</h3><p data-ar="تعتمد هيكل الموقع ومسارات الاستخدام الأساسية.">You approve the structure and the main user paths.</p></li><li class="reveal"><span class="step-dot" aria-hidden="true"></span><h3 data-ar="البرمجة">Build</h3><p data-ar="نبرمج ونربط الأدوات ونختبر.">We develop, integrate and test.</p></li><li class="reveal"><span class="step-dot" aria-hidden="true"></span><h3 data-ar="التسليم">Deliver</h3><p data-ar="ننشر الموقع ونسلّم الوثائق ونتفق على إدارته لاحقًا.">We deploy, hand over the documentation and agree on ongoing management.</p></li></ol></div></section>
 <section class="section"><div class="container service-example"><a class="work-shot" href="https://vertex-elite.lovable.app/" target="_blank" rel="noopener noreferrer" aria-label="Visit Vertex Estates (opens in a new tab)" data-ar-label="زيارة موقع Vertex Estates (يفتح في نافذة جديدة)"><img src="/assets/live-vertex.webp" alt="Vertex Estates homepage" data-ar-alt="الصفحة الرئيسية لموقع Vertex Estates" width="1348" height="926" loading="lazy"></a><div><h2>Vertex Estates</h2><p class="lede" data-ar="موقع عقاري يضم العروض والأسعار ونموذج استفسار.">A property website with listings, prices and an inquiry form.</p><a class="button" href="https://vertex-elite.lovable.app/" target="_blank" rel="noopener noreferrer"><span data-ar="افتح الموقع">Open website</span><svg class="icon " aria-hidden="true"><use href="#i-external"/></svg></a></div></div></section>
 <section class="section section-tint"><div class="container faq-grid"><h2 data-ar="خدمات أخرى">Other services</h2><ul class="service-list"><li><a class="service-row" href="/services/ui-ux-branding/"><span class="service-text"><strong data-ar="تصميم الواجهات والهوية">UI/UX and branding</strong></span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></li><li><a class="service-row" href="/services/ai-automation/"><span class="service-text"><strong data-ar="الذكاء الاصطناعي والأتمتة">AI and automation</strong></span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></a></li></ul></div></section>
-<section class="closing"><img class="closing-art" src="/assets/em-bridge.webp" alt="" width="1536" height="1024" loading="lazy"><div class="container closing-copy"><h2 data-ar="أخبرنا بما تريد بناءه">Tell us what you want to build</h2><p data-ar="أرسل وصفًا قصيرًا، ونرد عليك بأسئلتنا ونطاق عمل واضح والخطوة التالية.">Send a short description. We reply with questions, a clear scope and the next step.</p><div class="hero-actions"><button type="button" class="button button-light contact-trigger"><span data-ar="ابدأ مشروعك">Start a project</span><svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="button button-outline" href="https://wa.me/972594820775" target="_blank" rel="noopener noreferrer" data-ar="راسلنا على واتساب">Message us on WhatsApp</a></div></div></section>
+<section class="closing">
+<div class="hero-art" aria-hidden="true"><img src="/assets/hero-light.webp" alt="" width="2900" height="1400" loading="lazy" class=art-light decoding="async"><img src="/assets/hero-dark.webp" alt="" width="2900" height="1400" loading=lazy class=art-dark decoding="async"></div>
+<div class="closing-copy">
+<h2 class="display focus"><span data-ar="موقعك القادم">Your next website</span> <span class="dim" data-ar="يبدأ برسالة">starts with a message</span></h2>
+<p data-ar="أرسل وصفًا قصيرًا، ونرد عليك بأسئلتنا ونطاق عمل واضح والخطوة التالية.">Send a short description. We reply with questions, a clear scope and the next step.</p>
+<div class="hero-actions"><button type="button" class="slide-button contact-trigger"><span class="slide-handle"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="slide-label" data-ar="ابدأ مشروعك">Start a project</span></button><a class="text-link" href="https://wa.me/972594820775" target="_blank" rel="noopener noreferrer" data-ar="راسلنا على واتساب">Message us on WhatsApp</a></div>
+</div>
+</section>
 </main>
 <footer class="site-footer">
 <div class="container">
 <div class="footer-grid">
-<div class="footer-about"><a class="brand" href="/#home" aria-label="EM Studios home" data-ar-label="الصفحة الرئيسية لـ EM Studios"><svg class="brand-mark" aria-hidden="true"><use href="#em-mark"/></svg><span aria-hidden="true">Studios</span></a><p data-ar="برمجة المواقع وإدارتها، وأتمتة الأعمال بالذكاء الاصطناعي. نعمل بالعربية والإنجليزية.">Web development, website management and AI automation. We work in Arabic and English.</p></div>
+<div class="footer-about"><a class="brand" href="/#home" aria-label="EM Studios home" data-ar-label="الصفحة الرئيسية لـ EM Studios"><svg class="brand-mark" aria-hidden="true"><use href="#em-mark"/></svg></a><p data-ar="برمجة المواقع وإدارتها، وأتمتة الأعمال بالذكاء الاصطناعي. نعمل بالعربية والإنجليزية.">Web development, website management and AI automation. We work in Arabic and English.</p></div>
 <nav aria-label="Site" data-ar-label="الموقع"><h2 data-ar="الموقع">Site</h2><a href="/#live-work" data-ar="أعمالنا">Work</a><a href="/#designs" data-ar="التصاميم">Designs</a><a href="/#expertise" data-ar="الخدمات">Services</a><a href="/#process" data-ar="طريقة العمل">How we work</a><a href="/#studio" data-ar="الاستوديو">Studio</a></nav>
 <nav aria-label="Services" data-ar-label="الخدمات"><h2 data-ar="الخدمات">Services</h2><a href="/services/web-development/" data-ar="برمجة المواقع">Web development</a><a href="/services/ui-ux-branding/" data-ar="الواجهات والهوية">UI/UX and branding</a><a href="/services/ai-automation/" data-ar="الذكاء الاصطناعي والأتمتة">AI and automation</a></nav>
 <div><h2 data-ar="التواصل">Contact</h2><a href="mailto:contact@emstudios.tech" dir="ltr">contact@emstudios.tech</a><a href="https://wa.me/972594820775" target="_blank" rel="noopener noreferrer" data-ar="واتساب">WhatsApp</a><a href="https://t.me/ehabalhayekm" target="_blank" rel="noopener noreferrer" data-ar="تيليجرام">Telegram</a><a href="https://github.com/ethanmarten" target="_blank" rel="noopener noreferrer">GitHub</a></div>

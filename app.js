@@ -35,49 +35,113 @@
     if (event.matches && !mobileNav.hidden) setMenu(false);
   });
 
-  /* Scroll-linked effects: the hero stage widens to the screen edges, the process line fills. */
-  const stage = $('.stage');
-  const steps = $('.steps');
+  /* Theme */
+  const themeToggle = $('.theme-toggle');
+  function applyTheme(dark) {
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    themeToggle.setAttribute('aria-pressed', String(dark));
+    $('meta[name="theme-color"]').content = dark ? '#0b0c10' : '#f6f7f8';
+  }
+  applyTheme(root.dataset.theme === 'dark');
+  themeToggle.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    try { localStorage.setItem('em-theme', dark ? 'dark' : 'light'); } catch { /* private mode */ }
+    applyTheme(dark);
+  });
+
+  /* Statement: words come into focus with the scroll. Split again after a language change. */
+  const statement = $('.statement');
+  let words = [];
+  function splitStatement() {
+    if (!statement || reducedMotion.matches) return;
+    $$('.w', statement).forEach(part => {
+      const text = part.textContent.trim().split(/\s+/);
+      part.replaceChildren(...text.flatMap((word, index) => {
+        const span = document.createElement('span');
+        span.className = 'word';
+        span.textContent = word;
+        return index ? [' ', span] : [span];
+      }));
+    });
+    words = $$('.word, .pill', statement);
+  }
+  splitStatement();
+  document.addEventListener('em:language', () => { splitStatement(); schedule(); });
+
+  /* Process: four steps driven by the scroll position */
+  const process = $('.focus-process');
+  const steps = $$('.process-list li');
+  let activeStep = -1;
+  function setStep(index) {
+    if (index === activeStep) return;
+    activeStep = index;
+    process.dataset.step = String(index);
+    process.style.setProperty('--bar', String((index + 1) / steps.length));
+    $('#process-count').textContent = String(index + 1);
+    steps.forEach((step, i) => {
+      step.classList.toggle('is-active', i === index);
+      $('button', step).setAttribute('aria-expanded', String(i === index));
+    });
+    $$('.process-checks li').forEach((item, i) => {
+      item.classList.toggle('is-done', i <= index);
+      item.classList.toggle('is-now', i === index);
+    });
+  }
+  $$('[data-goto]').forEach(button => button.addEventListener('click', () => {
+    const range = process.offsetHeight - innerHeight;
+    const index = Number(button.dataset.goto);
+    if (range < 200) return setStep(index);
+    scrollTo({ top: process.offsetTop + range * ((index + 0.5) / steps.length), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }));
+
   let queued = false;
   function paint() {
     queued = false;
-    header.classList.toggle('is-scrolled', scrollY > 8);
-    if (reducedMotion.matches) {
-      stage?.style.removeProperty('--p');
-      steps?.style.removeProperty('--fill');
-      return;
+    header.classList.toggle('is-scrolled', scrollY > 24);
+    if (words.length && !reducedMotion.matches) {
+      const box = statement.getBoundingClientRect();
+      if (box.top < innerHeight && box.bottom > -200) {
+        const progress = clamp((innerHeight * 0.92 - box.top) / (innerHeight * 0.42 + box.height * 0.5));
+        words.forEach((word, index) => {
+          const focus = clamp(progress * (words.length + 5) / 5 - index / 5);
+          word.style.filter = focus === 1 ? '' : 'blur(' + ((1 - focus) * 12).toFixed(1) + 'px)';
+          word.style.opacity = focus === 1 ? '' : (0.12 + focus * 0.88).toFixed(2);
+        });
+      }
     }
-    if (stage) {
-      const top = stage.getBoundingClientRect().top;
-      stage.style.setProperty('--p', clamp(1 - (top - 80) / (innerHeight * 0.5)).toFixed(4));
-    }
-    if (steps) {
-      const box = steps.getBoundingClientRect();
-      steps.style.setProperty('--fill', clamp((innerHeight * 0.85 - box.top) / (innerHeight * 0.45 + box.height * 0.3)).toFixed(4));
+    if (process) {
+      const range = process.offsetHeight - innerHeight;
+      if (range >= 200) {
+        const progress = clamp(-process.getBoundingClientRect().top / range);
+        setStep(Math.min(steps.length - 1, Math.floor(progress * steps.length)));
+        process.style.setProperty('--type', reducedMotion.matches ? '1' : clamp(progress * steps.length * 1.4 + 0.15).toFixed(3));
+      } else if (activeStep < 0) setStep(0);
     }
   }
-  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  function schedule() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule, { passive: true });
-  reducedMotion.addEventListener('change', schedule);
+  reducedMotion.addEventListener('change', () => {
+    words.forEach(word => { word.style.filter = ''; word.style.opacity = ''; });
+    schedule();
+  });
   paint();
 
   /* Reveals run once and are never applied without IntersectionObserver. */
   if ('IntersectionObserver' in window && !reducedMotion.matches) {
-    $$('.work-shot, .design-image').forEach(element => element.classList.add('shutter'));
-    const targets = $$('.reveal, .shutter');
-    // Observe each target's parent, because a fully clipped element reports no intersection.
-    const groups = new Map();
-    targets.forEach(target => {
-      const key = target.classList.contains('shutter') ? target.parentElement : target;
-      groups.set(key, [...(groups.get(key) || []), target]);
+    [['.tiles li', 4], ['.deck-facts > *', 2], ['.trio-media', 3], ['.bento > div', 3], ['.plan', 3], ['.faq details', 1], ['.steps li', 4], ['.panel', 1]].forEach(([selector, columns]) => {
+      $$(selector).forEach((element, index) => {
+        element.classList.add('rise');
+        element.style.setProperty('--wait', (index % columns) * 0.09 + 's');
+      });
     });
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      groups.get(entry.target).forEach(target => target.classList.add('is-visible'));
+      entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
-    }), { threshold: 0.12 });
-    groups.forEach((_, key) => observer.observe(key));
+    }), { threshold: 0.08 });
+    $$('.focus, .rise').forEach(element => observer.observe(element));
     root.classList.add('motion');
   }
 
@@ -93,43 +157,92 @@
     navLinks.forEach(link => { const section = $(link.hash); if (section) observer.observe(section); });
   }
 
-  /* Hero stage */
-  const stageOpen = $('.stage-open');
-  $$('[data-stage]').forEach(button => button.addEventListener('click', () => {
-    const key = button.dataset.stage;
-    $$('[data-stage]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    $$('[data-stage-image]').forEach(image => {
-      const active = image.dataset.stageImage === key;
-      image.classList.toggle('is-active', active);
-      image.toggleAttribute('aria-hidden', false);
-      if (!active) image.setAttribute('aria-hidden', 'true');
+  /* Deck of published websites */
+  const deck = $('#deck');
+  if (deck) {
+    const cards = $$('.deck-card', deck);
+    let front = 0;
+    const layout = () => {
+      cards.forEach((card, index) => {
+        const position = (index - front + cards.length) % cards.length;
+        card.dataset.pos = String(position);
+        card.style.setProperty('--i', String(position));
+        card.style.transform = '';
+        card.toggleAttribute('inert', position > 0);
+      });
+      const { key, url, name } = cards[front].dataset;
+      $('#deck-open').href = url;
+      const details = $('#deck-details');
+      details.href = '#project-' + key;
+      details.dataset.project = key;
+      return name;
+    };
+    const move = direction => {
+      front = (front + direction + cards.length) % cards.length;
+      $('#deck-status').textContent = layout();
+    };
+    $('#deck-prev').addEventListener('click', () => move(-1));
+    $('#deck-next').addEventListener('click', () => move(1));
+    let start = null;
+    deck.addEventListener('pointerdown', event => {
+      if (event.button) return;
+      start = event.clientX;
+      deck.setPointerCapture(event.pointerId);
+      deck.classList.add('is-dragging');
     });
-    stageOpen.dataset.project = key;
-    stageOpen.href = '#project-' + key;
-  }));
+    deck.addEventListener('pointermove', event => {
+      if (start === null) return;
+      const x = event.clientX - start;
+      cards[front].style.transform = 'translateX(' + x + 'px) rotate(' + (x / 30 - 4) + 'deg)';
+    });
+    const release = event => {
+      if (start === null) return;
+      const x = event.clientX - start;
+      start = null;
+      deck.classList.remove('is-dragging');
+      if (event.type === 'pointerup' && Math.abs(x) > 70) move((x < 0 ? 1 : -1) * (root.dir === 'rtl' ? -1 : 1));
+      else {
+        layout();
+        if (event.type === 'pointerup' && Math.abs(x) < 6) $('#deck-details').click();
+      }
+    };
+    deck.addEventListener('pointerup', release);
+    deck.addEventListener('pointercancel', release);
+    layout();
+  }
 
-  /* Services preview */
-  const serviceImages = $$('.service-media img');
-  $$('[data-service]').forEach(row => ['pointerenter', 'focus'].forEach(type => row.addEventListener(type, () => {
-    serviceImages.forEach((image, index) => image.classList.toggle('is-active', index === Number(row.dataset.service)));
-  })));
-
-  /* Design filters */
-  const grid = $('#design-grid');
-  if (grid) {
-    grid.classList.add('is-all');
+  /* Designs rail and filters */
+  const rail = $('#design-grid');
+  if (rail) {
+    const previous = $('#rail-prev');
+    const next = $('#rail-next');
+    const update = () => {
+      const position = Math.abs(rail.scrollLeft);
+      const end = rail.scrollWidth - rail.clientWidth;
+      previous.disabled = position < 4;
+      next.disabled = position > end - 4;
+      rail.classList.toggle('at-end', position > end - 4);
+    };
+    const slide = direction => {
+      const card = $('li:not([hidden])', rail);
+      const count = Math.max(1, Math.floor(rail.clientWidth / card.offsetWidth));
+      rail.scrollBy({ left: direction * count * (card.offsetWidth + 12) * (root.dir === 'rtl' ? -1 : 1), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    };
+    previous.addEventListener('click', () => slide(-1));
+    next.addEventListener('click', () => slide(1));
+    rail.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update, { passive: true });
+    document.addEventListener('em:language', () => { rail.scrollLeft = 0; update(); });
     $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
-      const update = () => {
-        const filter = button.dataset.filter;
-        $$('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        $$('li', grid).forEach(item => { item.hidden = filter !== 'all' && item.dataset.category !== filter; });
-        grid.classList.toggle('is-all', filter === 'all');
-        const count = $$('li:not([hidden])', grid).length;
-        $('#filter-status').textContent = isArabic() ? 'عدد التصاميم المعروضة: ' + count : 'Designs shown: ' + count;
-      };
-      if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(update);
-      else update();
+      const filter = button.dataset.filter;
+      $$('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      $$('li', rail).forEach(item => { item.hidden = filter !== 'all' && item.dataset.category !== filter; });
+      rail.scrollLeft = 0;
+      update();
+      const count = $$('li:not([hidden])', rail).length;
+      $('#filter-status').textContent = isArabic() ? 'عدد التصاميم المعروضة: ' + count : 'Designs shown: ' + count;
     }));
+    update();
   }
 
   /* Projects: [English, Arabic] */
